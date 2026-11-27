@@ -33,6 +33,57 @@ El modo oscuro se activa añadiendo la clase `dark` a `<html>`. Todo texto visib
 
 ---
 
+## Novedades en 0.7.0
+
+Accesibilidad y formularios. Nace de migrar `reservas-client` a la librería, y conserva los arreglos para móvil que esa app ya tenía.
+
+**Componentes nuevos:**
+
+- **`Combobox`**: autocompletado de formulario (ARIA combobox + listbox) con teclado, búsqueda local o en el servidor (`onSearch` con debounce, `isSearching`, scroll infinito) y `selectedOption` para editar un registro que no está en la página cargada. Controlado (`value`/`onChange`), para usarlo con `Controller` de react-hook-form. Los toques en móvil no le quitan el foco al campo antes de seleccionar, y el `blur` nunca borra el valor.
+- **`PhoneInput`**: código de país + número en un solo valor (`"+18095551234"`). El label y el `ref` apuntan al campo visible. `parse` permite usar una librería de teléfonos.
+- **`Textarea`**: campo de varias líneas con el mismo label, error, hint y estado de carga que `Input`.
+
+**Mejoras de accesibilidad:**
+
+- `MultiSelect`: las opciones se eligen con el teclado (flechas + Enter; Escape y Tab cierran y devuelven el foco), `listbox`/`option` y `aria-required`. El espacio se sigue escribiendo en el buscador.
+- `Table`: la columna de acciones tiene encabezado; el botón ⋮ tiene nombre y estado; el menú es un `menu` navegable con flechas que recibe y devuelve el foco; el botón de expandir expone su estado; las iniciales del avatar son decorativas; el área con scroll es una región con nombre (`labels.region`) que se recorre con el teclado. Los estados traducidos con `labels.status` conservan sus mayúsculas.
+- `Pagination`: es un `nav` con nombre (`labels.pagination`) y acepta `isLoading`, que `Table` le pasa mientras carga.
+- `MaintenanceLayout`: `labels.search`, `labels.clearSearch` y `labels.confirmDelete.close` (antes no se podían traducir). `SearchInput` acepta `ariaLabel`.
+- `Button`: `loadingLabel` anuncia el estado de carga a los lectores de pantalla. `FormActions`, `ConfirmDialog` y `MaintenanceLayout` (`labels.confirmDelete.loading`) lo reenvían.
+- `Select`: `aria-required`. `Input` con `mask`: `autoComplete` se puede sobreescribir. `ConfirmDialog`: el botón de cerrar muestra el foco.
+- `Modal`: tamaño `sm` y `panelClassName` para anchos fuera de la escala.
+- `MultiSelect` usa la rampa de marca (`primary-blue-*`) en vez de azules fijos, y su label y su error son iguales a los de `Input`.
+- `Button` `cancel`: `red-600` (4.8:1 con el texto blanco; `red-500` daba 3.8:1). El botón de quitar de `MultiSelect` mide 24 px.
+- Contraste: los textos secundarios y los botones de icono en `gray-400` (2.6:1) pasan a `gray-500` (4.8:1), y en oscuro de `slate-500` a `slate-400`.
+- Los exports `./css` y `./styles` declaran la condición `style`: sin ella Tailwind 4.2 no los resolvía con `@import`.
+- `Button`: `toolbar-button`, `active-filter` e `inactive-filter` muestran el foco del teclado.
+- `Sidebar`: su navegación tiene nombre (`labels.navigation`), porque la barra superior es otra.
+- Los botones de cerrar de `Modal` y `ModalHeader` miden 44 px, también en el teléfono, y un título largo ya no los encoge.
+- En los modos de alto contraste (`forced-colors`) el foco del teclado se ve: los anillos son sombras y ahí desaparecen.
+
+**Para listas con detalle:**
+
+- `Modal`: `placement="end"` lo convierte en un panel lateral a todo el alto (pantalla completa en el teléfono), y `footer` es una zona fija bajo el contenido. `fallbackFocusRef` recibe el foco al cerrar si lo que abrió el diálogo ya no está.
+- `Button` `stretched`: el texto de una fila que, al pulsarlo, la abre; toda la fila es el área de pulsación.
+- `EmptyState` `size="lg"` y `ErrorState` `title`, para cuando ocupan el contenido principal de una pantalla.
+
+**Correcciones:**
+
+- `AppLayout`: las páginas largas dejaban un espacio en blanco debajo de la app. Las etiquetas ocultas (`sr-only`) se salían del área con scroll y estiraban el documento; `<main>` y el contenido del `Modal` ahora las contienen. Si tu app lo evitaba con `overflow: hidden` en el `body`, ya puedes quitarlo.
+- `AppLayout`: al cambiar `contentKey` el contenido vuelve arriba; antes una página podía abrirse a medio recorrer.
+- `AppLayout` y `Sidebar` usan `dvh`: en el teléfono la parte de abajo quedaba detrás de la barra del navegador.
+- `Modal`: al cerrarse dos diálogos a la vez, el scroll de la página quedaba bloqueado.
+- `Modal`: al cerrarse, el foco vuelve a quien lo abrió también cuando un campo con `autoFocus` lo había tomado (y en `StrictMode`).
+
+**Cambios de comportamiento (revisa al actualizar):**
+
+1. **`MultiSelect`**: el disparador pasa de `role="button"` a `role="combobox"` (`aria-required` y `aria-invalid` no son válidos en un botón). Los tests que lo buscaban con `getByRole("button", { name })` deben usar `"combobox"`.
+2. **`Table`**: los elementos del menú de fila son `role="menuitem"`. El nombre accesible de un encabezado ordenable empieza por el texto de la columna (`"Nombre: Sort ascending"`): antes todas se anunciaban igual. El menú ya no suma el scroll de la página a su posición.
+3. **Listas dentro de un `Modal`**: las de `Combobox`, `MultiSelect` y el menú de `Table` se montan dentro del diálogo, porque `aria-modal` oculta lo que queda fuera.
+4. **`animate-fadeIn` / `animate-scaleIn`** ya no dejan un `transform` aplicado al terminar: convertía al `Modal` en contenedor de sus descendientes `position: fixed`.
+
+---
+
 ## Novedades en 0.6.0
 
 Sincroniza la librería con las mejoras que `bluepos-client` hizo a sus copias locales y añade componentes nuevos.
@@ -228,6 +279,11 @@ const [open, setOpen] = useState(false);
 | `ariaLabel`          | `string`          | —           | Nombre accesible cuando no hay `title` (p. ej. con `headerContent`) |
 | `ariaDescribedBy`    | `string`          | —           | Id del elemento que describe el diálogo            |
 | `headerContent`      | `ReactNode`       | —           | Header propio (p. ej. `<ModalHeader>`) en lugar del título |
+| `footer`             | `ReactNode`       | —           | Zona fija bajo el contenido (acciones)             |
+| `size`               | `"sm"` … `"2xl"`  | `"md"`      | Ancho del diálogo                                  |
+| `placement`          | `"center" \| "end"` | `"center"` | `end`: panel lateral a todo el alto; en el teléfono, pantalla completa |
+| `fallbackFocusRef`   | `RefObject`       | —           | Recibe el foco al cerrar si lo que abrió el diálogo ya no está |
+| `className` / `panelClassName` | `string` | —          | Clases del área de contenido / del panel           |
 | `closeLabel` / `dialogLabel` | `string`  | `"Close"` / `"Dialog"` | Textos accesibles del botón × y del diálogo |
 
 > El modal se renderiza en un portal en `document.body`, bloquea el scroll del body, atrapa el foco con `Tab` y lo devuelve al cerrar.

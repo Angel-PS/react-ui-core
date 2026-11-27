@@ -18,6 +18,32 @@ const data: RowColumn[] = [
 ];
 
 describe("Table", () => {
+  it("capitalizes a raw status but keeps the casing of a translated one", () => {
+    const row = (value: string) => ({
+      id: value,
+      columns: [{ accessor: "status", value, dataType: "status" as const }],
+    });
+    render(
+      <Table
+        headers={[{ accessor: "status", value: "Status" }]}
+        data={[row("no_show"), row("seated")]}
+        labels={{ status: { seated: "En mesa" } }}
+      />,
+    );
+    expect(screen.getByText("No show")).toHaveClass("capitalize");
+    expect(screen.getByText("En mesa")).not.toHaveClass("capitalize");
+  });
+
+  it("exposes its scroll area as a named region the keyboard can reach", () => {
+    const { rerender } = render(<Table headers={[]} data={[]} />);
+    expect(screen.getByRole("region", { name: "Table" })).toHaveAttribute(
+      "tabindex",
+      "0",
+    );
+    rerender(<Table headers={[]} data={[]} labels={{ region: "Tabla" }} />);
+    expect(screen.getByRole("region", { name: "Tabla" })).toBeInTheDocument();
+  });
+
   it("shows the empty state", () => {
     render(<Table headers={headers} data={[]} />);
     expect(screen.getByText("No records")).toBeInTheDocument();
@@ -145,5 +171,130 @@ describe("Table", () => {
         (screen.getByRole("combobox") as HTMLSelectElement).options,
       ).map((o) => o.value),
     ).toEqual(["20", "40"]);
+  });
+
+  describe("accessibility", () => {
+    const actions = [
+      { label: "Edit", icon: null, onClick: vi.fn() },
+      { label: "Archive", icon: null, onClick: vi.fn(), disabled: () => true },
+      { label: "Delete", icon: null, onClick: vi.fn() },
+    ];
+    const kebab = () => screen.getByRole("button", { name: "Acciones" });
+    const renderTable = (extra: Partial<React.ComponentProps<typeof Table>> = {}) =>
+      render(
+        <Table
+          headers={headers}
+          data={data}
+          actions={actions}
+          labels={{ actions: "Acciones" }}
+          {...extra}
+        />,
+      );
+
+    beforeEach(() => actions.forEach((action) => action.onClick.mockClear()));
+
+    it("gives the actions column a header", () => {
+      renderTable();
+      expect(
+        screen.getByRole("columnheader", { name: "Acciones" }),
+      ).toBeInTheDocument();
+    });
+
+    it("exposes the row button as a menu button", () => {
+      renderTable();
+      expect(kebab()).toHaveAttribute("type", "button");
+      expect(kebab()).toHaveAttribute("aria-haspopup", "menu");
+      expect(kebab()).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(kebab());
+      expect(kebab()).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("menu", { name: "Acciones" })).toBeInTheDocument();
+    });
+
+    it("moves focus into the menu and walks it with the arrows, skipping disabled items", () => {
+      renderTable();
+      fireEvent.click(kebab());
+      const edit = screen.getByRole("menuitem", { name: "Edit" });
+      const del = screen.getByRole("menuitem", { name: "Delete" });
+      expect(edit).toHaveFocus();
+      fireEvent.keyDown(edit, { key: "ArrowDown" });
+      expect(del).toHaveFocus();
+      fireEvent.keyDown(del, { key: "ArrowDown" });
+      expect(edit).toHaveFocus();
+      fireEvent.keyDown(edit, { key: "End" });
+      expect(del).toHaveFocus();
+      fireEvent.keyDown(del, { key: "Home" });
+      expect(edit).toHaveFocus();
+    });
+
+    it.each(["Escape", "Tab"])("%s closes the menu and returns focus", (key) => {
+      renderTable();
+      fireEvent.click(kebab());
+      fireEvent.keyDown(screen.getByRole("menuitem", { name: "Edit" }), { key });
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(kebab()).toHaveFocus();
+    });
+
+    it("returns focus to the opener BEFORE running the action", () => {
+      let focused: Element | null = null;
+      actions[0].onClick.mockImplementation(() => {
+        focused = document.activeElement;
+      });
+      renderTable();
+      fireEvent.click(kebab());
+      fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+      expect(actions[0].onClick).toHaveBeenCalledWith(1);
+      expect(focused).toBe(kebab());
+    });
+
+    it("places the menu in viewport coordinates, whatever the page scroll", () => {
+      Object.defineProperty(window, "scrollY", { value: 500, configurable: true });
+      renderTable();
+      kebab().getBoundingClientRect = () =>
+        ({ bottom: 100, right: 400 }) as DOMRect;
+      fireEvent.click(kebab());
+      expect(screen.getByRole("menu").parentElement).toHaveStyle({ top: "104px" });
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    });
+
+    it("keeps the column name in a sortable header's accessible name", () => {
+      renderTable();
+      expect(
+        screen.getByRole("button", { name: "Name: Sort ascending" }),
+      ).toBeInTheDocument();
+    });
+
+    it("exposes the expand button's state", () => {
+      renderTable({
+        expandFields: [{ label: "Notes", accessor: "notes" }],
+        data: [{ ...data[0], expandData: { notes: "x" } }],
+      });
+      const expand = screen.getByRole("button", { name: "Expand" });
+      expect(expand).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(expand);
+      expect(screen.getByRole("button", { name: "Collapse" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+    });
+
+    it("hides the decorative avatar initials", () => {
+      renderTable({
+        data: [
+          {
+            id: 1,
+            columns: [{ value: "Alice Doe", accessor: "name", dataType: "avatar" }],
+          },
+        ],
+      });
+      expect(screen.getByText("AD")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("disables the pagination while the rows are loading", () => {
+      renderTable({
+        isLoading: true,
+        metadata: { pagination: { count: 100, current: 1, size: 25 } } as never,
+      });
+      expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    });
   });
 });

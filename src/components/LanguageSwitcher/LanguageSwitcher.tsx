@@ -69,7 +69,7 @@ export const LanguageSwitcher = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={l.switchAria}
-        className="focus-visible:ring-primary-blue-light inline-flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-none dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+        className="focus-visible:ring-primary-blue-light inline-flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:ring-2 focus-visible:outline-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
       >
         <FontAwesomeIcon icon={faGlobe} className="text-base" />
         <span className="text-[11px] font-bold tracking-wide uppercase">

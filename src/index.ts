@@ -7,9 +7,15 @@ export { Input } from "./components/Input";
 export type { InputProps } from "./components/Input";
 export { Select } from "./components/Select";
 export type { SelectProps } from "./components/Select";
+export { Textarea } from "./components/Textarea";
+export type { TextareaProps } from "./components/Textarea";
 export { InputCheckbox, InputToggle } from "./components/InputToggle";
 export { SearchInput } from "./components/SearchInput";
 export type { SearchInputProps } from "./components/SearchInput";
+export { Combobox, DEFAULT_COMBOBOX_LABELS } from "./components/Combobox";
+export type { ComboboxProps, ComboboxLabels } from "./components/Combobox";
+export { PhoneInput, DEFAULT_PHONE_INPUT_LABELS, splitPhone } from "./components/PhoneInput";
+export type { PhoneInputProps, PhoneInputLabels, PhoneParts } from "./components/PhoneInput";
 export { MultiSelect, DEFAULT_MULTISELECT_LABELS } from "./components/MultiSelect";
 export type { MultiSelectProps, MultiSelectLabels } from "./components/MultiSelect";
 export {
@@ -67,7 +73,7 @@ export type { TrendProps, TrendLabels } from "./components/Trend";
 
 // ── Overlays ────────────────────────────────────────────────────────────────
 export { Modal } from "./components/Modal";
-export type { ModalProps, ModalSize } from "./components/Modal";
+export type { ModalPlacement, ModalProps, ModalSize } from "./components/Modal";
 export { ConfirmDialog } from "./components/ConfirmDialog";
 export type {
   ConfirmDialogProps,

@@ -36,6 +36,13 @@ describe("ErrorState", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("shows the title above the message, and only when given", () => {
+    const { rerender } = render(<ErrorState title="Not loaded" message="No connection" />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/^Not loadedNo connection$/);
+    rerender(<ErrorState message="No connection" />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/^No connection$/);
+  });
+
   it("draws no card surface with variant='plain'", () => {
     render(<ErrorState message="Could not load" variant="plain" />);
     const cls = screen.getByRole("alert").className;

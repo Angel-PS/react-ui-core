@@ -7,6 +7,8 @@ export interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  /** Accessible name of the field. Defaults to the placeholder. */
+  ariaLabel?: string;
   /** Accessible label for the clear (X) button. Default: "Clear". */
   clearLabel?: string;
   disabled?: boolean;
@@ -22,6 +24,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   onChange,
   placeholder = "Search…",
   className = "",
+  ariaLabel,
   clearLabel = "Clear",
   disabled = false,
 }) => {
@@ -31,7 +34,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     >
       <FontAwesomeIcon
         icon={faSearch}
-        className="shrink-0 text-xs text-gray-400 dark:text-slate-500"
+        className="shrink-0 text-xs text-gray-500 dark:text-slate-400"
         aria-hidden="true"
       />
       <input
@@ -39,6 +42,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={ariaLabel ?? placeholder}
         className="h-auto flex-1 border-0 bg-transparent px-0 text-sm text-gray-700 dark:text-slate-300 outline-none placeholder:text-gray-400 dark:placeholder:text-slate-500"
       />
       {value && (
@@ -46,9 +50,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           type="button"
           onClick={() => onChange("")}
           aria-label={clearLabel}
-          className="bg-transparent p-0 text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300"
+          className="focus-visible:ring-primary-blue-hover rounded-sm bg-transparent p-0 text-xs text-gray-500 outline-none hover:text-gray-600 focus-visible:ring-2 dark:text-slate-400 dark:hover:text-slate-300"
         >
-          <FontAwesomeIcon icon={faTimes} />
+          <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
         </button>
       )}
     </div>

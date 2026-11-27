@@ -39,6 +39,8 @@ export interface CompanyOption {
 }
 
 export interface SidebarLabels {
+  /** Name of the navigation landmark: the navbar is another one. */
+  navigation: string;
   collapse: string;
   expand: string;
   closeMobile: string;

@@ -15,6 +15,8 @@ export const DEFAULT_ERROR_STATE_LABELS: ErrorStateLabels = {
 };
 
 export interface ErrorStateProps {
+  /** What failed, above the message, when the message is only the reason. */
+  title?: string;
   /** What failed, in the user's terms. */
   message: string;
   /** Retry handler. Omit it when there is nothing to retry; the button is hidden. */
@@ -36,6 +38,7 @@ export interface ErrorStateProps {
  * an empty result.
  */
 export const ErrorState = ({
+  title,
   message,
   onRetry,
   isRetrying = false,
@@ -58,7 +61,8 @@ export const ErrorState = ({
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
         <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" />
       </span>
-      <p className="text-muted-foreground max-w-sm text-sm">{message}</p>
+      {title && <p className="text-foreground text-[15px] font-semibold">{title}</p>}
+      <p className={cn("text-muted-foreground max-w-sm text-sm", title && "-mt-2")}>{message}</p>
       {onRetry && (
         <Button variant="secondary" type="button" loading={isRetrying} onClick={onRetry}>
           {!isRetrying && <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />}

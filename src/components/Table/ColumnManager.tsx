@@ -281,7 +281,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
           <h2 className="text-[15px] font-bold tracking-tight text-gray-900 dark:text-slate-100">
             {l.title}
           </h2>
-          <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
+          <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
             {l.visibleSummary(visibleCount, orderedRows.length)}
           </p>
         </div>
@@ -311,7 +311,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-500"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-gray-500 dark:text-slate-400"
           />
           <input
             type="text"
@@ -326,7 +326,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
               type="button"
               onClick={() => setSearch("")}
               aria-label={l.clearSearch}
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 bg-transparent p-1 text-xs text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300"
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 bg-transparent p-1 text-xs text-gray-500 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-300"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>
@@ -340,7 +340,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
         aria-label={l.listLabel}
       >
         {displayRows.length === 0 ? (
-          <li className="px-3 py-7 text-center text-sm text-gray-400 dark:text-slate-500">
+          <li className="px-3 py-7 text-center text-sm text-gray-500 dark:text-slate-400">
             {l.noMatch}
           </li>
         ) : (
@@ -399,7 +399,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
                       ? "font-medium text-gray-900 dark:text-slate-100"
                       : isVisible
                         ? "text-gray-700 dark:text-slate-200"
-                        : "text-gray-400 dark:text-slate-500",
+                        : "text-gray-500 dark:text-slate-400",
                   )}
                 >
                   {col.value}
@@ -410,7 +410,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
                     icon={faLock}
                     title={l.locked}
                     aria-label={l.locked}
-                    className="shrink-0 text-[11px] text-gray-400 dark:text-slate-500"
+                    className="shrink-0 text-[11px] text-gray-500 dark:text-slate-400"
                   />
                 )}
 
@@ -434,7 +434,7 @@ export const ColumnManager: FC<ColumnManagerProps> = ({
       </ul>
 
       {!anyLocked && visibleCount <= 1 && (
-        <p className="flex items-center gap-1.5 px-5 pb-2 text-xs text-gray-400 dark:text-slate-500">
+        <p className="flex items-center gap-1.5 px-5 pb-2 text-xs text-gray-500 dark:text-slate-400">
           <FontAwesomeIcon icon={faCircleInfo} className="text-[10px]" />
           {l.minOneHint}
         </p>

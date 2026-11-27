@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { ErrorBoundary, type ErrorBoundaryProps } from "../ErrorBoundary";
 
@@ -41,7 +41,8 @@ export interface AppLayoutProps {
   errorBoundary?: boolean | Omit<ErrorBoundaryProps, "children" | "resetKey">;
   /**
    * Identity of the current page (e.g. the route pathname). When it changes,
-   * the error boundary clears, so navigating away from a crashed page recovers.
+   * the error boundary clears, so navigating away from a crashed page recovers,
+   * and the content scrolls back to the top.
    */
   contentKey?: string | number;
 }
@@ -67,13 +68,22 @@ export const AppLayout = ({
 }: AppLayoutProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // `<main>` outlives the page, and so does its scroll. Before paint: a page must
+  // not flash halfway down.
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [contentKey]);
 
   const headerVisible = showHeader !== false;
   const mobileOnly = showHeader === "mobile-only";
   const boundaryProps = typeof errorBoundary === "object" ? errorBoundary : {};
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-950">
+    // `dvh`: on phones 100vh is taller than what is visible, so the bottom of the
+    // shell ended up behind the browser's own bar.
+    <div className="flex h-dvh bg-slate-50 dark:bg-slate-950">
       {sidebar({
         isCollapsed,
         isMobileOpen,
@@ -94,7 +104,13 @@ export const AppLayout = ({
 
         {banner}
 
-        <main className={cn("flex-1 overflow-auto p-4 lg:px-8 lg:py-6", className)}>
+        {/* `relative`: an absolutely positioned descendant (every `sr-only` label)
+            would otherwise escape this scroll area and stretch the document, which
+            left a blank area below the shell. */}
+        <main
+          ref={mainRef}
+          className={cn("relative flex-1 overflow-auto p-4 lg:px-8 lg:py-6", className)}
+        >
           {errorBoundary ? (
             <ErrorBoundary {...boundaryProps} resetKey={contentKey}>
               {children}

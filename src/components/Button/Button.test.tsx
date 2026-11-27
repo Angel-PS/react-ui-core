@@ -32,6 +32,35 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass(expected);
   });
 
+  it.each<Variant>([
+    "primary",
+    "secondary",
+    "classic",
+    "cancel",
+    "active-filter",
+    "inactive-filter",
+    "toolbar-button",
+    "segment-active",
+    "segment-inactive",
+    "link",
+    "chip",
+    "fab",
+  ])("%s shows the keyboard focus", (variant) => {
+    render(<Button variant={variant}>x</Button>);
+    expect(screen.getByRole("button")).toHaveClass("focus-visible:ring-2");
+  });
+
+  it("stretched covers its row and draws the focus on it", () => {
+    render(<Button variant="stretched">María</Button>);
+    const button = screen.getByRole("button", { name: "María" });
+    expect(button).toHaveClass("after:absolute", "after:inset-0", "max-w-full");
+    expect(button).toHaveClass("focus-visible:after:outline-2");
+    // Positioned or transformed, it would cover only itself.
+    expect(button.className).not.toMatch(
+      /(^|\s)(relative|absolute|sticky|fixed)(\s|$)|translate|scale/,
+    );
+  });
+
   it("segment variants are not built on the heavy base box (no px-4 / py-2.5)", () => {
     render(<Button variant="segment-active">Week</Button>);
     const button = screen.getByRole("button");
@@ -77,5 +106,29 @@ describe("Button", () => {
   it("does not force a type (the native default is kept)", () => {
     render(<Button>Save</Button>);
     expect(screen.getByRole("button")).not.toHaveAttribute("type");
+  });
+
+  describe("loadingLabel", () => {
+    it("announces the label when loading starts, outside the button", () => {
+      const { rerender } = render(
+        <Button loadingLabel="Guardando…">Guardar</Button>,
+      );
+      const status = screen.getByRole("status");
+      expect(status).toBeEmptyDOMElement();
+      expect(screen.getByRole("button")).not.toContainElement(status);
+
+      rerender(
+        <Button loading loadingLabel="Guardando…">
+          Guardar
+        </Button>,
+      );
+      expect(status).toHaveTextContent("Guardando…");
+      expect(screen.getByRole("button")).toHaveAccessibleName("Guardar");
+    });
+
+    it("adds no live region when it is not passed", () => {
+      render(<Button loading>Guardar</Button>);
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
   });
 });

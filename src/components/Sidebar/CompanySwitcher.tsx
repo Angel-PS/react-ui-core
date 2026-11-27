@@ -97,7 +97,7 @@ export const CompanySwitcher = ({
               : "right-2 bottom-full left-2 mb-2",
           )}
         >
-          <div className="border-b border-gray-100 px-3 py-2 text-[10px] font-bold tracking-[0.12em] text-gray-400 uppercase dark:border-slate-800 dark:text-slate-500">
+          <div className="border-b border-gray-100 px-3 py-2 text-[10px] font-bold tracking-[0.12em] text-gray-500 uppercase dark:border-slate-800 dark:text-slate-400">
             {l.yourCompanies}
           </div>
           <ul className="py-1">
@@ -123,7 +123,7 @@ export const CompanySwitcher = ({
                         {c.primaryLabel || c.secondaryLabel}
                       </span>
                       {c.primaryLabel && c.secondaryLabel && (
-                        <span className="block truncate text-[10px] text-gray-400 dark:text-slate-500">
+                        <span className="block truncate text-[10px] text-gray-500 dark:text-slate-400">
                           {c.secondaryLabel}
                         </span>
                       )}
@@ -176,7 +176,7 @@ export const CompanySwitcher = ({
             <span className="block truncate text-[11.5px] font-semibold text-gray-800 dark:text-slate-100">
               {displayName}
             </span>
-            <span className="block truncate text-[10px] text-gray-400 dark:text-slate-500">
+            <span className="block truncate text-[10px] text-gray-500 dark:text-slate-400">
               {displaySecondary}
             </span>
           </span>
@@ -184,7 +184,7 @@ export const CompanySwitcher = ({
             <FontAwesomeIcon
               icon={faChevronDown}
               className={cn(
-                "shrink-0 text-[9px] text-gray-400 transition-transform dark:text-slate-500",
+                "shrink-0 text-[9px] text-gray-500 transition-transform dark:text-slate-400",
                 isOpen && "rotate-180",
               )}
             />

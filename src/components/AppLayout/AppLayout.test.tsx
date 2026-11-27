@@ -40,6 +40,31 @@ describe("AppLayout", () => {
     expect(mobileOpen).toBe(true);
   });
 
+  it("contains its absolutely positioned descendants, so only <main> scrolls", () => {
+    render(<AppLayout sidebar={() => <aside />}>content</AppLayout>);
+    expect(screen.getByRole("main")).toHaveClass("relative", "overflow-auto");
+  });
+
+  it("is as tall as the visible viewport, not as 100vh", () => {
+    const { container } = render(<AppLayout sidebar={() => <aside />}>content</AppLayout>);
+    expect(container.firstElementChild).toHaveClass("h-dvh");
+  });
+
+  it("starts every page at the top", () => {
+    const page = (key: string, text = key) => (
+      <AppLayout sidebar={() => <aside />} contentKey={key}>
+        {text}
+      </AppLayout>
+    );
+    const { rerender } = render(page("/a"));
+    const main = screen.getByRole("main");
+    main.scrollTop = 300;
+    rerender(page("/a", "same page, other content"));
+    expect(main.scrollTop).toBe(300);
+    rerender(page("/b"));
+    expect(main.scrollTop).toBe(0);
+  });
+
   it("hides the header when showHeader is false", () => {
     render(
       <AppLayout

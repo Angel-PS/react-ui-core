@@ -118,7 +118,7 @@ export const UserMenu = ({
           <span className="block truncate text-sm font-semibold text-gray-800 dark:text-slate-100">
             {fullName}
           </span>
-          <span className="block text-xs text-gray-400 dark:text-slate-500">
+          <span className="block text-xs text-gray-500 dark:text-slate-400">
             {username}
           </span>
         </span>

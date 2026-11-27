@@ -43,6 +43,18 @@ describe("isPathActive", () => {
 });
 
 describe("Sidebar", () => {
+  it("is as tall as the visible viewport, like the shell it sits in", () => {
+    render(<Sidebar {...baseProps} />);
+    expect(screen.getByRole("complementary")).toHaveClass("h-dvh");
+  });
+
+  it("names its navigation, which is not the page's only one", () => {
+    const { rerender } = render(<Sidebar {...baseProps} />);
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    rerender(<Sidebar {...baseProps} labels={{ navigation: "Menú principal" }} />);
+    expect(screen.getByRole("navigation", { name: "Menú principal" })).toBeInTheDocument();
+  });
+
   it("renders groups and items", () => {
     render(<Sidebar {...baseProps} />);
     expect(screen.getByText("Operations")).toBeInTheDocument();
