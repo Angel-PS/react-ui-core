@@ -33,6 +33,27 @@ El modo oscuro se activa añadiendo la clase `dark` a `<html>`. Todo texto visib
 
 ---
 
+## Novedades en 0.8.0
+
+Plano del salón. Se extrae de BluePOS (`components/ui/restaurant/floor-plan`) para que BluePOS y `reservas` usen el mismo componente.
+
+**Componentes nuevos:**
+
+- **`FloorPlan`**: pestañas de zona sobre un lienzo de mesas escalado. Modo `view` (clic y selección) y modo `edit` (arrastrar, redimensionar desde las esquinas y rotar con el asa). Ver [FloorPlan](#floorplan).
+- **`FloorPlanCanvas`**, **`FloorPlanZoneTabs`** y **`FloorPlanLegend`**: las piezas por separado, para quien necesite otro orden en la pantalla.
+- **`useFloorPlanScale`**, **`floorPlanTones`** / **`getFloorPlanToneStyle`** (colores `fill`, `dot` y `pill` de cada tono, con su variante oscura).
+- Utilidades puras: las constantes del plano (`FLOOR_PLAN_WIDTH` 1000, `FLOOR_PLAN_HEIGHT` 700, `FLOOR_PLAN_GRID` 10, `FLOOR_PLAN_MIN_TABLE_SIZE` 40, `FLOOR_PLAN_DEFAULT_TABLE_SIZE` 80, `FLOOR_PLAN_DEFAULT_TABLE_SEATS` 4, `FLOOR_PLAN_NO_ZONE`), `snapToGrid`, `moveGeometry`, `resizeGeometry`, `rotateGeometry`, `filterTablesByZone`, `getTouchMinScale`, `toggleSelection`, `computeFloorPlanScale` y los tipos `FloorPlanTable`, `FloorPlanZone`, `FloorPlanGeometry`, `FloorPlanStatus`, `FloorPlanLock`.
+
+**Diferencias con la copia de BluePOS** (para la migración):
+
+- Las mesas usan `label`, `posX` y `posY` (los nombres del servidor), no `name`, `x` e `y`.
+- El editor también se maneja con el teclado: flechas (Mayús: ×5), `R` / `Mayús+R` para rotar 15°, `Escape` para soltar la selección. Antes las mesas del editor no recibían el foco.
+- Rotar ya no depende del inspector: la mesa seleccionada tiene un asa de rotación (pasos de 15°, libre con Mayús).
+- Un arrastre se previsualiza dentro del componente: `onGeometryChange` llega en cada paso y `onGeometryCommit` una vez al soltar.
+- `minScale`: por debajo, el plano deja de encogerse y se desplaza de lado.
+
+---
+
 ## Novedades en 0.7.0
 
 Accesibilidad y formularios. Nace de migrar `reservas-client` a la librería, y conserva los arreglos para móvil que esa app ya tenía.
@@ -307,6 +328,79 @@ const [open, setOpen] = useState(false);
   <p>Operación completada.</p>
 </Modal>
 ```
+
+---
+
+### FloorPlan
+
+Plano del salón de un restaurante: pestañas de zona y un lienzo con las mesas. Las coordenadas son **lógicas**, sobre un plano de 1000 × 700, y el lienzo las escala al ancho disponible, así que todos los dispositivos ven la misma distribución.
+
+Es presentacional y controlado: el estado de cada mesa, sus bloqueos y su contenido extra llegan por funciones, y la selección, la zona y los cambios de geometría salen por callbacks. No traduce, no da formato a monedas ni a horas y no pide datos.
+
+```tsx
+import {
+  FloorPlan,
+  FloorPlanLegend,
+  getTouchMinScale,
+  type FloorPlanTable,
+} from '@angelps/react-ui-core';
+
+interface Mesa extends FloorPlanTable {
+  estado: 'libre' | 'reservada';
+  hora?: string;
+  ocupada?: boolean;
+}
+
+<FloorPlanLegend items={[{ tone: 'success', label: 'Libre' }, { tone: 'info', label: 'Reservada' }]} />
+<FloorPlan<Mesa>
+  tables={mesas}
+  zones={zonas}
+  activeZoneId={zona}
+  onZoneChange={setZona}
+  getStatus={(m) => (m.estado === 'libre' ? { tone: 'success', label: 'Libre' } : { tone: 'info', label: 'Reservada' })}
+  renderMeta={(m) => m.hora}
+  getLock={(m) => (m.ocupada ? { locked: true, reason: 'Ocupada a esta hora' } : null)}
+  selectedIds={seleccion}
+  onSelectionChange={setSeleccion}
+  minScale={getTouchMinScale(mesas)}
+  labels={{ allZones: 'Todas', noZone: 'Sin zona', seats: (n) => `${n} asientos` }}
+/>
+```
+
+Una mesa (`FloorPlanTable`) tiene `id`, `label`, `seats`, `shape` (`"rect"` | `"round"`), `posX`, `posY`, `width`, `height`, `rotation` (grados) y `zoneId` (`string | null`). Puede tener más campos: el componente es genérico y te devuelve tu propio objeto en cada función.
+
+#### Props
+
+| Prop | Tipo | Por defecto | Descripción |
+|------|------|-------------|-------------|
+| `tables` | `T[]` | — | Todas las mesas; el plano filtra las de la zona activa (**requerido**) |
+| `zones` | `FloorPlanZone[]` | `[]` | `{ id, name }`. Con zonas se muestran las pestañas |
+| `activeZoneId` / `onZoneChange` | `string \| null` | interno, `null` | `null` = todas; `FLOOR_PLAN_NO_ZONE` = mesas sin zona (o con una zona que ya no existe) |
+| `showZoneTabs` | `boolean` | `zones.length > 0` | Mostrar las pestañas de zona |
+| `mode` | `"view" \| "edit"` | `"view"` | `view`: clic y selección. `edit`: mover, redimensionar y rotar |
+| `getStatus` | `(t) => { tone, label? }` | `neutral` | Color (`neutral`, `success`, `warning`, `danger`, `info`, `muted`) y texto para lectores de pantalla |
+| `renderMeta` | `(t, size) => ReactNode` | — | Contenido bajo los asientos (hora, total...). Solo si la mesa mide al menos `metaMinSize` px |
+| `getLock` | `(t) => { locked, reason?, selectable? }` | — | Una mesa bloqueada no se selecciona ni se mueve y dice por qué. `selectable: true` la deja seleccionable |
+| `selectedIds` / `onSelectionChange` | `string[]` | interno | Selección controlada |
+| `selectionMode` | `"single" \| "multiple"` | `"single"` | En `view`. Un segundo clic quita la selección |
+| `onTableClick` | `(t) => void` | — | Clic, Enter o Espacio en una mesa no bloqueada |
+| `onGeometryChange` | `(id, geometry) => void` | — | `edit`: cada paso de un arrastre (vista previa) |
+| `onGeometryCommit` | `(id, geometry) => void` | — | `edit`: la geometría final al soltar, y tras cada tecla |
+| `minScale` | `number` | `0` | Escala mínima; por debajo el plano se desplaza de lado. `getTouchMinScale(tables)` deja la mesa más pequeña en 44 px |
+| `metaMinSize` | `number` | `76` | Tamaño mínimo (px) para `renderMeta` y el motivo del bloqueo |
+| `showLockReason` | `boolean` | `true` | Escribir el motivo del bloqueo dentro de la mesa |
+| `emptyState` | `ReactNode` | `labels.empty` | Contenido cuando no hay mesas (`null`: nada) |
+| `labels` | `Partial<FloorPlanLabels>` | inglés | `region`, `zones`, `allZones`, `noZone`, `empty`, `seats(n)`, `locked`, `tableName(parts)`, `editHint`, `moved(label, g)`, `rotated(label, deg)` |
+| `className` / `canvasClassName` | `string` | — | Clases del contenedor / del lienzo |
+
+`geometry` es `{ posX, posY, width, height, rotation }` en unidades lógicas, ya ajustado a la rejilla de 10 y dentro del plano.
+
+#### Teclado y accesibilidad
+
+- Cada mesa es un botón con nombre: mesa, asientos, estado y motivo del bloqueo (`labels.tableName` para cambiar el orden). `renderMeta` es su descripción. La seleccionada lleva `aria-pressed`; la bloqueada, `aria-disabled`.
+- En `edit`: flechas mueven 10 unidades (Mayús: 50), `R` / `Mayús+R` rotan 15°, `Escape` quita la selección. Cada cambio se anuncia en una región `status`.
+- El lienzo es una región con nombre (`labels.region`); cuando se desplaza de lado, también se recorre con el teclado.
+- Las transiciones se desactivan con `prefers-reduced-motion`.
 
 ---
 

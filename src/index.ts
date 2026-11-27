@@ -98,6 +98,59 @@ export type {
 export { Pagination } from "./components/Pagination";
 export type { PaginationProps, PaginationLabels } from "./components/Pagination";
 
+// ── Floor plan ──────────────────────────────────────────────────────────────
+export {
+  FloorPlan,
+  FloorPlanCanvas,
+  FloorPlanZoneTabs,
+  FloorPlanLegend,
+  useFloorPlanScale,
+  floorPlanTones,
+  getFloorPlanToneStyle,
+  DEFAULT_FLOOR_PLAN_LABELS,
+  DEFAULT_FLOOR_PLAN_LEGEND_LABELS,
+} from "./components/FloorPlan";
+export type {
+  FloorPlanMode,
+  FloorPlanLabels,
+  FloorPlanZoneTabsLabels,
+  FloorPlanTableNameParts,
+  FloorPlanNodeSize,
+  FloorPlanProps,
+  FloorPlanCanvasProps,
+  FloorPlanZoneTabsProps,
+  FloorPlanLegendItem,
+  FloorPlanLegendLabels,
+  FloorPlanLegendProps,
+  FloorPlanScaleState,
+  FloorPlanToneStyle,
+} from "./components/FloorPlan";
+export {
+  FLOOR_PLAN_WIDTH,
+  FLOOR_PLAN_HEIGHT,
+  FLOOR_PLAN_GRID,
+  FLOOR_PLAN_MIN_TABLE_SIZE,
+  FLOOR_PLAN_DEFAULT_TABLE_SIZE,
+  FLOOR_PLAN_DEFAULT_TABLE_SEATS,
+  FLOOR_PLAN_ROTATION_STEP,
+  FLOOR_PLAN_NO_ZONE,
+  FLOOR_PLAN_TOUCH_TARGET_PX,
+  snapToGrid,
+  normalizeRotation,
+  geometryOf,
+  sameGeometry,
+  moveGeometry,
+  resizeGeometry,
+  rotateGeometry,
+  computeFloorPlanScale,
+  getTouchMinScale,
+  isUnzonedTable,
+  hasUnzonedTables,
+  filterTablesByZone,
+  toggleSelection,
+} from "./lib/floorPlan";
+export type { FloorPlanScaleResult, FloorPlanSelectionMode } from "./lib/floorPlan";
+
 // ── Filters ─────────────────────────────────────────────────────────────────
 export {
   MaintenanceFilters,
@@ -286,4 +339,13 @@ export type {
   ExpandField,
   PageAction,
   TableColumnPref,
+  FloorPlanTable,
+  FloorPlanTableShape,
+  FloorPlanZone,
+  FloorPlanGeometry,
+  FloorPlanTone,
+  FloorPlanStatus,
+  FloorPlanLock,
+  FloorPlanZoneFilter,
+  FloorPlanResizeCorner,
 } from "./types";
