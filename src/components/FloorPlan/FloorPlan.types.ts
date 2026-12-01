@@ -13,6 +13,20 @@ import type { FloorPlanSelectionMode } from "../../lib/floorPlan";
 /** `edit`: drag, resize and rotate. `view`: click and select only. */
 export type FloorPlanMode = "edit" | "view";
 
+/**
+ * How a selected table looks. `ring`: a brand ring around its status colors
+ * (a floor where the status must stay visible). `check`: the brand fill and
+ * border plus a check badge on its corner (a picker, where being chosen is the
+ * point).
+ */
+export type FloorPlanSelectionStyle = "ring" | "check";
+
+/**
+ * How a locked table looks. `dim`: faded. `hatch`: dashed border and diagonal
+ * stripes at full contrast, so the text on it (until when, why) stays readable.
+ */
+export type FloorPlanLockedStyle = "dim" | "hatch";
+
 /** The strings `FloorPlanTableName` puts together into a table's accessible name. */
 export interface FloorPlanTableNameParts {
   label: string;
@@ -75,6 +89,18 @@ export interface FloorPlanCanvasProps<T extends FloorPlanTable = FloorPlanTable>
   renderMeta?: (table: T, size: FloorPlanNodeSize) => ReactNode;
   /** A locked table can't be selected or moved (unless `selectable`) and shows why. */
   getLock?: (table: T) => FloorPlanLock | null | undefined;
+  /**
+   * A mark straddling the table's bottom edge, kept level when the table is
+   * rotated (BluePOS: "Reserved · 8:00 PM"). Drawn on every table it returns
+   * something for, whatever its size: shrink it with `size`. Not clipped by the
+   * table, and part of the table's button, so a tap on it is a tap on the table.
+   * Hidden from screen readers: say the same in the table's name (`getStatus`).
+   */
+  renderBadge?: (table: T, size: FloorPlanNodeSize) => ReactNode;
+  /** Default `"ring"`. */
+  selectionStyle?: FloorPlanSelectionStyle;
+  /** Default `"dim"`. */
+  lockedStyle?: FloorPlanLockedStyle;
   /** Selected table ids (controlled). Omit it and the canvas keeps its own selection. */
   selectedIds?: readonly string[];
   /** View mode: `single` (default) or `multiple`. Edit mode always selects one table. */
@@ -129,13 +155,33 @@ export interface FloorPlanProps<T extends FloorPlanTable = FloorPlanTable>
 }
 
 export interface FloorPlanLegendItem {
-  tone: FloorPlanTone;
+  /** Draws the tone's dot. Ignored when there is a `swatch`. */
+  tone?: FloorPlanTone;
   label: string;
+  /**
+   * A marker of your own instead of the dot: a `FloorPlanTableSwatch`, so the
+   * legend draws a table as the floor does, or the badge `renderBadge` draws.
+   */
+  swatch?: ReactNode;
 }
 
 export interface FloorPlanLegendLabels {
   /** Accessible name of the legend list. */
   legend: string;
+}
+
+export interface FloorPlanTableSwatchProps {
+  /** Default `"neutral"`. */
+  tone?: FloorPlanTone;
+  selected?: boolean;
+  locked?: boolean;
+  /** As on the canvas. Default `"ring"`. */
+  selectionStyle?: FloorPlanSelectionStyle;
+  /** As on the canvas. Default `"dim"`. */
+  lockedStyle?: FloorPlanLockedStyle;
+  /** Default `"rect"`. */
+  shape?: FloorPlanTable["shape"];
+  className?: string;
 }
 
 export interface FloorPlanLegendProps {

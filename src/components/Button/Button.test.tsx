@@ -61,6 +61,14 @@ describe("Button", () => {
     );
   });
 
+  it("active-filter reads at 4.5:1 in dark mode too (one step lighter text)", () => {
+    render(<Button variant="active-filter">Hall</Button>);
+    expect(screen.getByRole("button")).toHaveClass(
+      "text-primary-blue-default",
+      "dark:text-primary-blue-dark",
+    );
+  });
+
   it("segment variants are not built on the heavy base box (no px-4 / py-2.5)", () => {
     render(<Button variant="segment-active">Week</Button>);
     const button = screen.getByRole("button");

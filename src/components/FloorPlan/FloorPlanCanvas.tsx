@@ -30,6 +30,7 @@ export const FloorPlanCanvas = <T extends FloorPlanTable>({
   mode = "view",
   getStatus,
   renderMeta,
+  renderBadge,
   getLock,
   selectedIds,
   selectionMode = "single",
@@ -37,6 +38,8 @@ export const FloorPlanCanvas = <T extends FloorPlanTable>({
   onTableClick,
   onGeometryChange,
   onGeometryCommit,
+  selectionStyle = "ring",
+  lockedStyle = "dim",
   minScale = 0,
   metaMinSize = 76,
   showLockReason = true,
@@ -147,6 +150,9 @@ export const FloorPlanCanvas = <T extends FloorPlanTable>({
             lock={getLock?.(table) ?? null}
             isSelected={selection.includes(table.id)}
             renderMeta={renderMeta}
+            renderBadge={renderBadge}
+            selectionStyle={selectionStyle}
+            lockedStyle={lockedStyle}
             metaMinSize={metaMinSize}
             showLockReason={showLockReason}
             labels={l}

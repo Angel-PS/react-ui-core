@@ -48,8 +48,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       secondary: `${base} bg-primary-blue-lightest hover:bg-primary-blue-lighter text-primary-blue-dark shadow-xs disabled:opacity-50`,
       cancel: `${base} bg-red-600 hover:bg-red-700 text-white shadow-sm hover:shadow-md focus-visible:ring-red-400 disabled:opacity-50 disabled:hover:bg-red-600`,
       // Ring in `primary-blue-hover`, as in the segments below: `primary-blue-light`
-      // is too faint on these transparent and tinted backgrounds.
-      "active-filter": `font-sans cursor-pointer rounded-lg px-4 py-1.5 text-[0.875rem] outline-none focus-visible:ring-2 focus-visible:ring-primary-blue-hover border border-primary-blue-light font-semibold transition-all duration-200 text-primary-blue-default bg-primary-blue-lightest shadow-xs`,
+      // is too faint on these transparent and tinted backgrounds. Dark text is one
+      // step lighter: `default` on `lightest` is 4.2:1 there, `dark` 5.9:1.
+      "active-filter": `font-sans cursor-pointer rounded-lg px-4 py-1.5 text-[0.875rem] outline-none focus-visible:ring-2 focus-visible:ring-primary-blue-hover border border-primary-blue-light font-semibold transition-all duration-200 text-primary-blue-default dark:text-primary-blue-dark bg-primary-blue-lightest shadow-xs`,
       "inactive-filter": `font-sans cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary-blue-hover border border-transparent px-4 py-1.5 text-[0.875rem] font-medium transition-all duration-200 bg-transparent text-gray-500 dark:text-slate-400 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-200`,
       "toolbar-button": `rounded-lg p-2 outline-none focus-visible:ring-2 focus-visible:ring-primary-blue-hover text-gray-500 dark:text-slate-400 transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-700 dark:hover:text-slate-200 disabled:text-gray-300 dark:disabled:text-slate-600 disabled:hover:bg-transparent`,
       // Segmented control — a one-of-N view switcher sitting on a recessed track.

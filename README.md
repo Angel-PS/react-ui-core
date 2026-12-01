@@ -41,7 +41,8 @@ Plano del salón. Se extrae de BluePOS (`components/ui/restaurant/floor-plan`) p
 
 - **`FloorPlan`**: pestañas de zona sobre un lienzo de mesas escalado. Modo `view` (clic y selección) y modo `edit` (arrastrar, redimensionar desde las esquinas y rotar con el asa). Ver [FloorPlan](#floorplan).
 - **`FloorPlanCanvas`**, **`FloorPlanZoneTabs`** y **`FloorPlanLegend`**: las piezas por separado, para quien necesite otro orden en la pantalla.
-- **`useFloorPlanScale`**, **`floorPlanTones`** / **`getFloorPlanToneStyle`** (colores `fill`, `dot` y `pill` de cada tono, con su variante oscura).
+- **`FloorPlanTableSwatch`**: una mesa en miniatura dibujada como en el plano, para la leyenda.
+- **`useFloorPlanScale`**, **`floorPlanTones`** / **`getFloorPlanToneStyle`** (colores `fill`, `dot` y `pill` de cada tono, con su variante oscura) y **`getFloorPlanLook`** (las clases de una mesa según su tono, bloqueo y selección).
 - Utilidades puras: las constantes del plano (`FLOOR_PLAN_WIDTH` 1000, `FLOOR_PLAN_HEIGHT` 700, `FLOOR_PLAN_GRID` 10, `FLOOR_PLAN_MIN_TABLE_SIZE` 40, `FLOOR_PLAN_DEFAULT_TABLE_SIZE` 80, `FLOOR_PLAN_DEFAULT_TABLE_SEATS` 4, `FLOOR_PLAN_NO_ZONE`), `snapToGrid`, `moveGeometry`, `resizeGeometry`, `rotateGeometry`, `filterTablesByZone`, `getTouchMinScale`, `toggleSelection`, `computeFloorPlanScale` y los tipos `FloorPlanTable`, `FloorPlanZone`, `FloorPlanGeometry`, `FloorPlanStatus`, `FloorPlanLock`.
 
 **Diferencias con la copia de BluePOS** (para la migración):
@@ -381,6 +382,9 @@ Una mesa (`FloorPlanTable`) tiene `id`, `label`, `seats`, `shape` (`"rect"` | `"
 | `getStatus` | `(t) => { tone, label? }` | `neutral` | Color (`neutral`, `success`, `warning`, `danger`, `info`, `muted`) y texto para lectores de pantalla |
 | `renderMeta` | `(t, size) => ReactNode` | — | Contenido bajo los asientos (hora, total...). Solo si la mesa mide al menos `metaMinSize` px |
 | `getLock` | `(t) => { locked, reason?, selectable? }` | — | Una mesa bloqueada no se selecciona ni se mueve y dice por qué. `selectable: true` la deja seleccionable |
+| `renderBadge` | `(t, size) => ReactNode` | — | Una marca sobre el borde inferior de la mesa (BluePOS: "Reservada · 8:00 p. m."), derecha aunque la mesa esté girada y en mesas de cualquier tamaño. Es parte del botón (tocarla toca la mesa) y no la leen los lectores de pantalla: dígalo también en el nombre de la mesa (`getStatus`) |
+| `selectionStyle` | `"ring" \| "check"` | `"ring"` | `ring`: un anillo de la marca sobre los colores del estado. `check`: el relleno y el borde de la marca, con un check en la esquina (para elegir mesas) |
+| `lockedStyle` | `"dim" \| "hatch"` | `"dim"` | `dim`: atenuada. `hatch`: borde discontinuo y rayas, con el texto a contraste completo (para leer hasta cuándo está ocupada) |
 | `selectedIds` / `onSelectionChange` | `string[]` | interno | Selección controlada |
 | `selectionMode` | `"single" \| "multiple"` | `"single"` | En `view`. Un segundo clic quita la selección |
 | `onTableClick` | `(t) => void` | — | Clic, Enter o Espacio en una mesa no bloqueada |
@@ -394,6 +398,22 @@ Una mesa (`FloorPlanTable`) tiene `id`, `label`, `seats`, `shape` (`"rect"` | `"
 | `className` / `canvasClassName` | `string` | — | Clases del contenedor / del lienzo |
 
 `geometry` es `{ posX, posY, width, height, rotation }` en unidades lógicas, ya ajustado a la rejilla de 10 y dentro del plano.
+
+#### Leyenda
+
+`FloorPlanLegend` dibuja un punto del color de cada `tone`. Un elemento con `swatch` dibuja eso en su lugar: `FloorPlanTableSwatch` es una mesa en miniatura con las mismas clases que el plano (`tone`, `selected`, `locked`, `selectionStyle`, `lockedStyle`, `shape`), o la misma marca que pinta `renderBadge`.
+
+```tsx
+<FloorPlanLegend
+  items={[
+    { label: 'Libre', swatch: <FloorPlanTableSwatch /> },
+    { label: 'Elegida', swatch: <FloorPlanTableSwatch selected selectionStyle="check" /> },
+    { label: 'Ocupada a esa hora', swatch: <FloorPlanTableSwatch tone="muted" locked lockedStyle="hatch" /> },
+  ]}
+/>
+```
+
+`getFloorPlanLook({ tone, isSelected, isLocked, selectionStyle, lockedStyle })` devuelve esas clases para dibujar una mesa en otro sitio.
 
 #### Teclado y accesibilidad
 

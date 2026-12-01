@@ -3,8 +3,15 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { FloorPlan } from "./FloorPlan";
 import { FloorPlanCanvas } from "./FloorPlanCanvas";
 import { FloorPlanLegend } from "./FloorPlanLegend";
+import { FloorPlanTableSwatch } from "./FloorPlanTableSwatch";
 import { FloorPlanZoneTabs } from "./FloorPlanZoneTabs";
-import { floorPlanTones, getFloorPlanToneStyle } from "./floorPlanTones";
+import {
+  FLOOR_PLAN_CHECKED_FILL,
+  FLOOR_PLAN_HATCH,
+  floorPlanTones,
+  getFloorPlanLook,
+  getFloorPlanToneStyle,
+} from "./floorPlanTones";
 import { useFloorPlanScale } from "./useFloorPlanScale";
 import { FLOOR_PLAN_NO_ZONE } from "../../lib/floorPlan";
 import type {
@@ -287,6 +294,140 @@ describe("FloorPlanCanvas — locked tables", () => {
     fireEvent.pointerUp(locked, { pointerId: 1, clientX: 100, clientY: 100 });
     fireEvent.keyDown(locked, { key: "ArrowRight" });
     expect(onGeometryCommit).not.toHaveBeenCalled();
+  });
+});
+
+describe("FloorPlanCanvas — selection and lock looks", () => {
+  const getLock = (t: DemoTable) =>
+    t.id === "t2" ? { locked: true, reason: "Until 9:00 PM" } : null;
+
+  it("rings a selected table by default, over its status colors", () => {
+    render(
+      <FloorPlanCanvas
+        tables={TABLES}
+        selectedIds={["t1"]}
+        getStatus={() => ({ tone: "success" })}
+      />,
+    );
+    const chosen = tableButton("Table 1");
+    expect(chosen).toHaveClass("ring-2", "ring-primary-blue-default", "bg-emerald-50");
+    expect(chosen.querySelector("[data-check]")).toBeNull();
+  });
+
+  it('selectionStyle="check" fills a chosen table with the brand and puts a check on it', () => {
+    render(
+      <FloorPlanCanvas
+        tables={TABLES}
+        selectedIds={["t1"]}
+        selectionStyle="check"
+        getStatus={() => ({ tone: "neutral" })}
+      />,
+    );
+    const chosen = tableButton("Table 1");
+    expect(chosen).toHaveAttribute("aria-pressed", "true");
+    expect(chosen).toHaveClass("bg-primary-blue-lightest", "border-primary-blue-default");
+    expect(chosen).not.toHaveClass("ring-2");
+    // The tone's dark: background would win over the brand fill in dark mode.
+    expect(chosen).not.toHaveClass("bg-gray-50");
+    expect(chosen).not.toHaveClass("dark:bg-slate-800");
+    const check = chosen.querySelector("[data-check]");
+    expect(check).toHaveAttribute("aria-hidden", "true");
+    // Outside the clipped box, so it can overhang the corner.
+    expect(check?.parentElement).toBe(chosen);
+    expect(chosen).toHaveAccessibleName("Table 1, 4 seats");
+
+    const other = tableButton("Table 2");
+    expect(other).toHaveClass("bg-gray-50");
+    expect(other.querySelector("[data-check]")).toBeNull();
+  });
+
+  it("dims a locked table by default", () => {
+    render(<FloorPlanCanvas tables={TABLES} getLock={getLock} />);
+    expect(tableButton("Table 2")).toHaveClass("opacity-60");
+  });
+
+  it('lockedStyle="hatch" stripes a locked table instead of fading its text', () => {
+    render(
+      <FloorPlanCanvas
+        tables={TABLES}
+        getLock={getLock}
+        lockedStyle="hatch"
+        getStatus={(t) => ({ tone: t.id === "t2" ? "muted" : "neutral" })}
+        renderMeta={(t) => (t.id === "t2" ? <span>Until 9:00 PM</span> : null)}
+        showLockReason={false}
+      />,
+    );
+    const taken = tableButton("Table 2");
+    expect(taken).not.toHaveClass("opacity-60");
+    expect(taken).toHaveClass("border-dashed", FLOOR_PLAN_HATCH, "text-gray-600");
+    expect(taken).toHaveAttribute("aria-disabled", "true");
+    expect(within(taken).getByText("Until 9:00 PM")).toBeInTheDocument();
+    expect(tableButton("Table 1")).not.toHaveClass(FLOOR_PLAN_HATCH);
+  });
+});
+
+describe("FloorPlanCanvas — renderBadge", () => {
+  it("draws the badge on the table's bottom edge, hidden from screen readers", () => {
+    const renderBadge = vi.fn((t: DemoTable) => (t.time ? <span>{t.time}</span> : null));
+    render(
+      <FloorPlanCanvas
+        tables={[
+          table({ id: "m", label: "M", time: "8:00 PM" }),
+          table({ id: "n", label: "N", posX: 400 }),
+        ]}
+        renderBadge={renderBadge}
+      />,
+    );
+    const button = tableButton("M");
+    const badge = button.querySelector("[data-badge]") as HTMLElement;
+    expect(badge).toHaveTextContent("8:00 PM");
+    expect(badge).toHaveAttribute("aria-hidden", "true");
+    expect(badge.parentElement).toBe(button);
+    expect(badge).toHaveClass("absolute", "bottom-0", "left-1/2");
+    expect(badge.style.transform).toBe("translate(-50%, 50%)");
+    // Not a description, unlike renderMeta: the name must already say it.
+    expect(button).not.toHaveAttribute("aria-describedby");
+    expect(button).toHaveAccessibleName("M, 4 seats");
+    expect(renderBadge).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }), {
+      width: 80,
+      height: 80,
+      scale: 1,
+    });
+    expect(tableButton("N").querySelector("[data-badge]")).toBeNull();
+  });
+
+  it("draws it on tables too small for renderMeta", () => {
+    render(
+      <FloorPlanCanvas
+        tables={[table({ id: "s", label: "S", width: 40, height: 40 })]}
+        renderBadge={() => <span>8:00 PM</span>}
+      />,
+    );
+    expect(tableButton("S").querySelector("[data-badge]")).toHaveTextContent("8:00 PM");
+  });
+
+  it("turns back a rotated table's badge so it reads level", () => {
+    render(
+      <FloorPlanCanvas
+        tables={[table({ id: "r", label: "R", rotation: 30 })]}
+        renderBadge={() => <span>8:00 PM</span>}
+      />,
+    );
+    const badge = tableButton("R").querySelector("[data-badge]") as HTMLElement;
+    expect(badge.style.transform).toBe("translate(-50%, 50%) rotate(-30deg)");
+  });
+
+  it("a press on the badge is a press on its table", () => {
+    const onTableClick = vi.fn();
+    render(
+      <FloorPlanCanvas
+        tables={[table({ id: "m", label: "M" })]}
+        renderBadge={() => <span>8:00 PM</span>}
+        onTableClick={onTableClick}
+      />,
+    );
+    fireEvent.click(screen.getByText("8:00 PM"));
+    expect(onTableClick).toHaveBeenCalledWith(expect.objectContaining({ id: "m" }));
   });
 });
 
@@ -764,6 +905,74 @@ describe("FloorPlanLegend", () => {
     expect(items).toHaveLength(2);
     expect(items[1]).toHaveTextContent("Occupied");
     expect(items[1].querySelector('[aria-hidden="true"]')).toHaveClass("bg-amber-400");
+  });
+});
+
+describe("FloorPlanLegend — swatches", () => {
+  it("draws an item's swatch instead of its dot", () => {
+    render(
+      <FloorPlanLegend
+        items={[
+          { tone: "success", label: "Free" },
+          { label: "Reserved", swatch: <span data-testid="pill">8:00</span> },
+          {
+            label: "Taken",
+            swatch: <FloorPlanTableSwatch tone="muted" locked lockedStyle="hatch" />,
+          },
+        ]}
+      />,
+    );
+    const items = within(screen.getByRole("list", { name: "Table status" })).getAllByRole(
+      "listitem",
+    );
+    expect(items).toHaveLength(3);
+    expect(within(items[1]).getByTestId("pill").parentElement).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(items[1].querySelector(".rounded-full")).toBeNull();
+    expect(items[2].querySelector(".border-dashed")).toHaveClass(FLOOR_PLAN_HATCH);
+    expect(items[2]).toHaveTextContent("Taken");
+  });
+});
+
+describe("FloorPlanTableSwatch", () => {
+  it("is drawn with the floor's own look", () => {
+    const { container } = render(
+      <>
+        <FloorPlanTableSwatch />
+        <FloorPlanTableSwatch selected selectionStyle="check" />
+        <FloorPlanTableSwatch tone="muted" locked />
+        <FloorPlanTableSwatch selected shape="round" />
+      </>,
+    );
+    const [free, chosen, dimmed, ringed] = Array.from(container.children) as HTMLElement[];
+    for (const swatch of [free, chosen, dimmed, ringed]) {
+      expect(swatch).toHaveAttribute("aria-hidden", "true");
+    }
+    expect(free).toHaveClass("bg-gray-50", "dark:bg-slate-800", "rounded-[4px]");
+    expect(chosen).toHaveClass(
+      "bg-primary-blue-lightest",
+      "border-primary-blue-default",
+      "shadow-none",
+    );
+    expect(dimmed).toHaveClass("opacity-60", "border-dashed");
+    expect(ringed).toHaveClass("rounded-full", "ring-2", "ring-offset-1");
+    expect(ringed).not.toHaveClass("ring-offset-2");
+  });
+});
+
+describe("getFloorPlanLook", () => {
+  it("puts the tone, the lock and the selection together", () => {
+    expect(getFloorPlanLook({})).toBe(floorPlanTones.neutral.fill);
+    expect(getFloorPlanLook({ tone: "success", isSelected: true })).toMatch(/ring-2/);
+    expect(getFloorPlanLook({ tone: "success", isSelected: true, selectionStyle: "check" })).toBe(
+      FLOOR_PLAN_CHECKED_FILL,
+    );
+    const hatched = getFloorPlanLook({ tone: "muted", isLocked: true, lockedStyle: "hatch" });
+    expect(hatched).toContain(FLOOR_PLAN_HATCH);
+    expect(hatched).not.toContain("opacity-60");
+    expect(getFloorPlanLook({ isLocked: true })).toContain("opacity-60");
   });
 });
 

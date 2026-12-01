@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChair, faLock, faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { faChair, faCheck, faLock, faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import { cn } from "../../lib/utils";
 import {
   FLOOR_PLAN_GRID,
@@ -28,8 +28,14 @@ import type {
   FloorPlanStatus,
   FloorPlanTable,
 } from "../../types/floorPlan.type";
-import type { FloorPlanLabels, FloorPlanMode, FloorPlanNodeSize } from "./FloorPlan.types";
-import { getFloorPlanToneStyle } from "./floorPlanTones";
+import type {
+  FloorPlanLabels,
+  FloorPlanLockedStyle,
+  FloorPlanMode,
+  FloorPlanNodeSize,
+  FloorPlanSelectionStyle,
+} from "./FloorPlan.types";
+import { getFloorPlanLook } from "./floorPlanTones";
 
 /** Below this rendered height a node shows only the table's name. */
 const SEATS_MIN_PX = 44;
@@ -83,6 +89,9 @@ export interface FloorPlanTableNodeProps<T extends FloorPlanTable> {
   lock: FloorPlanLock | null;
   isSelected: boolean;
   renderMeta?: (table: T, size: FloorPlanNodeSize) => ReactNode;
+  renderBadge?: (table: T, size: FloorPlanNodeSize) => ReactNode;
+  selectionStyle: FloorPlanSelectionStyle;
+  lockedStyle: FloorPlanLockedStyle;
   metaMinSize: number;
   showLockReason: boolean;
   labels: FloorPlanLabels;
@@ -114,6 +123,9 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
   lock,
   isSelected,
   renderMeta,
+  renderBadge,
+  selectionStyle,
+  lockedStyle,
   metaMinSize,
   showLockReason,
   labels,
@@ -139,7 +151,7 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
   const isInteractive = !isLocked || !!lock?.selectable;
   // A locked table never moves; `selectable` only keeps it selectable.
   const isEditable = mode === "edit" && !isLocked;
-  const tone = getFloorPlanToneStyle(status?.tone);
+  const isChecked = isSelected && selectionStyle === "check";
 
   // What the node has room for at this scale: a side panel can narrow the
   // floor, and four lines in a ~60 px node turned into clipped, unreadable text.
@@ -152,6 +164,8 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
     ? renderMeta(table, { width: pixelWidth, height: pixelHeight, scale })
     : null;
   const hasMeta = meta !== null && meta !== undefined && meta !== false && meta !== "";
+  const badge = renderBadge?.(table, { width: pixelWidth, height: pixelHeight, scale });
+  const hasBadge = badge !== null && badge !== undefined && badge !== false && badge !== "";
   const lockReason = isLocked ? (lock?.reason ?? labels.locked) : undefined;
   const showReason = showLockReason && isLocked && !!lock?.reason && hasRoomForMeta;
 
@@ -381,7 +395,13 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
         className={cn(
           "absolute inset-0 m-0 block h-full w-full border-2 p-0 select-none",
           table.shape === "round" ? "rounded-full" : "rounded-lg",
-          tone.fill,
+          getFloorPlanLook({
+            tone: status?.tone,
+            isSelected,
+            isLocked,
+            selectionStyle,
+            lockedStyle,
+          }),
           "transition-shadow duration-200 motion-reduce:transition-none",
           // No outline-none: it sets --tw-outline-style to none, and the focus outline
           // below would inherit it and never show.
@@ -390,11 +410,9 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
           isInteractive && !isEditable && "cursor-pointer",
           isInteractive && mode === "view" && "hover:shadow-md",
           !isInteractive && "cursor-not-allowed",
-          isLocked && "opacity-60",
           // The ring covers 2-4 px outside the table; a selected table moves its
           // focus outline past it so the two stay distinct.
-          isSelected &&
-            "ring-primary-blue-default ring-offset-card ring-2 ring-offset-2 focus-visible:outline-offset-[6px]",
+          isSelected && selectionStyle === "ring" && "focus-visible:outline-offset-[6px]",
         )}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
@@ -437,6 +455,33 @@ export const FloorPlanTableNode = <T extends FloorPlanTable>({
             </span>
           )}
         </span>
+        {/* Outside the clipped box, so the corner and the edge can overhang the
+            table. aria-pressed already says the table is chosen. */}
+        {isChecked && (
+          <span
+            aria-hidden="true"
+            data-check=""
+            className="bg-primary-blue-default ring-card absolute -top-2 -right-2 z-10 grid size-[22px] place-items-center rounded-full text-[11px] text-white ring-2"
+          >
+            <FontAwesomeIcon icon={faCheck} />
+          </span>
+        )}
+        {hasBadge && (
+          <span
+            aria-hidden="true"
+            data-badge=""
+            className="absolute bottom-0 left-1/2 z-10 inline-flex whitespace-nowrap"
+            // Centered on the bottom edge, then turned back about its own center
+            // so it reads level on a rotated table.
+            style={{
+              transform: `translate(-50%, 50%)${
+                geometry.rotation ? ` rotate(${-geometry.rotation}deg)` : ""
+              }`,
+            }}
+          >
+            {badge}
+          </span>
+        )}
       </button>
 
       {showHandles && (

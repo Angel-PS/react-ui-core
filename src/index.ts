@@ -104,14 +104,20 @@ export {
   FloorPlanCanvas,
   FloorPlanZoneTabs,
   FloorPlanLegend,
+  FloorPlanTableSwatch,
   useFloorPlanScale,
   floorPlanTones,
   getFloorPlanToneStyle,
+  getFloorPlanLook,
+  FLOOR_PLAN_HATCH,
+  FLOOR_PLAN_CHECKED_FILL,
   DEFAULT_FLOOR_PLAN_LABELS,
   DEFAULT_FLOOR_PLAN_LEGEND_LABELS,
 } from "./components/FloorPlan";
 export type {
   FloorPlanMode,
+  FloorPlanSelectionStyle,
+  FloorPlanLockedStyle,
   FloorPlanLabels,
   FloorPlanZoneTabsLabels,
   FloorPlanTableNameParts,
@@ -122,8 +128,10 @@ export type {
   FloorPlanLegendItem,
   FloorPlanLegendLabels,
   FloorPlanLegendProps,
+  FloorPlanTableSwatchProps,
   FloorPlanScaleState,
   FloorPlanToneStyle,
+  FloorPlanLookState,
 } from "./components/FloorPlan";
 export {
   FLOOR_PLAN_WIDTH,

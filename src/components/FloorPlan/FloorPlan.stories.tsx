@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { FloorPlan } from "./FloorPlan";
 import { FloorPlanLegend } from "./FloorPlanLegend";
+import { FloorPlanTableSwatch } from "./FloorPlanTableSwatch";
 import { getTouchMinScale } from "../../lib/floorPlan";
 import type {
   FloorPlanGeometry,
@@ -144,6 +145,74 @@ export const ViewWithStatusesAndLocks: Story = { render: () => <ViewDemo /> };
 
 export const ViewMultipleSelection: Story = { render: () => <ViewDemo multiple /> };
 
+/** A booking's picker: taken tables say until when, chosen ones get the brand and a check. */
+const PickerDemo = () => {
+  const [selected, setSelected] = useState<string[]>(["t2"]);
+  return (
+    <div className="flex max-w-5xl flex-col gap-3">
+      <FloorPlan
+        tables={TABLES}
+        zones={ZONES}
+        getStatus={(t) => ({ tone: t.taken ? "muted" : "neutral" })}
+        getLock={(t) => (t.taken ? { locked: true, reason: "Taken at this hour" } : null)}
+        renderMeta={(t) => (t.taken ? <span className="font-semibold">Until 9:30 PM</span> : null)}
+        showLockReason={false}
+        selectionMode="multiple"
+        selectionStyle="check"
+        lockedStyle="hatch"
+        selectedIds={selected}
+        onSelectionChange={setSelected}
+      />
+      <FloorPlanLegend
+        labels={{ legend: "Legend" }}
+        items={[
+          { label: "Free", swatch: <FloorPlanTableSwatch /> },
+          { label: "Chosen", swatch: <FloorPlanTableSwatch selected selectionStyle="check" /> },
+          {
+            label: "Taken at this hour",
+            swatch: <FloorPlanTableSwatch tone="muted" locked lockedStyle="hatch" />,
+          },
+        ]}
+      />
+    </div>
+  );
+};
+
+export const PickerLook: Story = { render: () => <PickerDemo /> };
+
+/** A floor with a mark on the edge of reserved tables (BluePOS: "Reserved · 8:00 PM"). */
+const BadgeDemo = () => (
+  <div className="flex max-w-5xl flex-col gap-3">
+    <FloorPlanLegend
+      items={[
+        ...LEGEND,
+        {
+          label: "Reserved later",
+          swatch: (
+            <span className="bg-foreground text-background rounded-full px-1.5 text-[10px] leading-4 font-semibold">
+              8:00
+            </span>
+          ),
+        },
+      ]}
+    />
+    <FloorPlan
+      tables={TABLES}
+      zones={ZONES}
+      getStatus={getStatus}
+      renderBadge={(t, { width }) =>
+        t.at ? (
+          <span className="bg-foreground text-background rounded-full px-2 py-0.5 text-xs font-semibold shadow-md">
+            {width >= 96 ? `Reserved · ${t.at}` : t.at}
+          </span>
+        ) : null
+      }
+    />
+  </div>
+);
+
+export const BadgeOnTheEdge: Story = { render: () => <BadgeDemo /> };
+
 /**
  * A phone-width container. `minScale` keeps the smallest table at 44 px, so
  * the floor stops shrinking and scrolls sideways instead.
@@ -186,6 +255,8 @@ export const Dark: Story = {
     <div className="dark">
       <div className="flex flex-col gap-6 rounded-xl bg-slate-950 p-6">
         <ViewDemo />
+        <PickerDemo />
+        <BadgeDemo />
         <EditDemo />
       </div>
     </div>

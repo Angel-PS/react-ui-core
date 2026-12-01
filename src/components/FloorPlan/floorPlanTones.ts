@@ -1,4 +1,6 @@
+import { cn } from "../../lib/utils";
 import type { FloorPlanTone } from "../../types/floorPlan.type";
+import type { FloorPlanLockedStyle, FloorPlanSelectionStyle } from "./FloorPlan.types";
 
 export interface FloorPlanToneStyle {
   /** Surface, border and text of a table node (light + dark). */
@@ -51,3 +53,46 @@ export const floorPlanTones: Record<FloorPlanTone, FloorPlanToneStyle> = {
 /** Classes for a tone. Unknown or missing tones fall back to `neutral`. */
 export const getFloorPlanToneStyle = (tone?: FloorPlanTone | null): FloorPlanToneStyle =>
   (tone && floorPlanTones[tone]) || floorPlanTones.neutral;
+
+/**
+ * Diagonal stripes in the text's own color, faint: a hatched table reads as
+ * "taken" without fading its text. `currentColor` follows the tone and the theme.
+ */
+export const FLOOR_PLAN_HATCH =
+  "bg-[image:repeating-linear-gradient(135deg,transparent_0_6px,color-mix(in_srgb,currentColor_10%,transparent)_6px_12px)]";
+
+/**
+ * A table chosen with `selectionStyle="check"`: the brand ramp, which flips with
+ * the theme. It replaces the tone (whose `dark:` classes would win over it).
+ */
+export const FLOOR_PLAN_CHECKED_FILL =
+  "border-primary-blue-default bg-primary-blue-lightest text-primary-blue-dark shadow-md";
+
+export interface FloorPlanLookState {
+  tone?: FloorPlanTone | null;
+  isSelected?: boolean;
+  isLocked?: boolean;
+  selectionStyle?: FloorPlanSelectionStyle;
+  lockedStyle?: FloorPlanLockedStyle;
+}
+
+/**
+ * Fill, border, text and state classes of a table, shared by the floor's nodes
+ * and `FloorPlanTableSwatch`, so a legend draws a table as the floor does.
+ */
+export const getFloorPlanLook = ({
+  tone,
+  isSelected = false,
+  isLocked = false,
+  selectionStyle = "ring",
+  lockedStyle = "dim",
+}: FloorPlanLookState): string => {
+  const isChecked = isSelected && selectionStyle === "check";
+  return cn(
+    isChecked ? FLOOR_PLAN_CHECKED_FILL : getFloorPlanToneStyle(tone).fill,
+    isLocked && (lockedStyle === "hatch" ? ["border-dashed", FLOOR_PLAN_HATCH] : "opacity-60"),
+    isSelected &&
+      selectionStyle === "ring" &&
+      "ring-primary-blue-default ring-offset-card ring-2 ring-offset-2",
+  );
+};
