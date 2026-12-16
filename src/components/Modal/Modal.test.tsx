@@ -295,6 +295,23 @@ describe('Modal', () => {
       expect(screen.getByRole('heading', { name: 'Martes' })).toHaveFocus();
     });
 
+    it('si nadie tenía el foco al abrir, va a fallbackFocusRef y no se pierde en body', async () => {
+      const Harness = () => {
+        const heading = useRef<HTMLHeadingElement>(null);
+        const [open, setOpen] = useState(true);
+        return (
+          <>
+            <h2 ref={heading} tabIndex={-1}>Martes</h2>
+            {open && <Modal title="Detalle" fallbackFocusRef={heading} onHide={() => setOpen(false)}>Cuerpo</Modal>}
+          </>
+        );
+      };
+      render(<Harness />);
+      fireEvent.keyDown(document, { key: 'Escape' });
+      await flushFrame();
+      expect(screen.getByRole('heading', { name: 'Martes' })).toHaveFocus();
+    });
+
     it('no roba el foco a un hijo con autoFocus', () => {
       render(
         <Modal title="T"><input aria-label="primero" autoFocus /></Modal>,

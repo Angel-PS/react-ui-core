@@ -130,9 +130,13 @@ export function useDialogA11y({
       // mount/unmount/mount the re-mounted dialog has already taken focus by
       // the time this runs, so the restore is skipped instead of fighting it.
       requestAnimationFrame(() => {
-        const target = opener.current?.isConnected
-          ? opener.current
-          : fallbackFocusRef?.current;
+        // `<body>` is what the browser reports when nobody has the focus (the
+        // button that opened this was disabled while it worked): it is not a
+        // place to go back to.
+        const target =
+          opener.current?.isConnected && opener.current !== document.body
+            ? opener.current
+            : fallbackFocusRef?.current;
         if (!target) return;
         const active = document.activeElement;
         const focusIsUnclaimed =
