@@ -97,7 +97,7 @@ export const Sidebar = ({
                 {brandIcon}
                 <span
                   className={cn(
-                    "text-primary-blue-darker truncate text-[14px] font-bold",
+                    "text-primary-blue-darker dark:text-primary-blue-dark truncate text-[14px] font-bold",
                     isCollapsed && "lg:hidden",
                   )}
                 >
@@ -210,7 +210,7 @@ export const Sidebar = ({
                             "relative flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors",
                             isCollapsed && "lg:justify-center lg:px-0",
                             isActive
-                              ? "bg-primary-blue-lightest text-primary-blue-default font-semibold"
+                              ? "bg-primary-blue-lightest text-primary-blue-default dark:text-primary-blue-dark font-semibold"
                               : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100",
                           )}
                         >
@@ -223,7 +223,7 @@ export const Sidebar = ({
                               className={cn(
                                 "w-4 shrink-0 text-center text-[13px]",
                                 isActive
-                                  ? "text-primary-blue-default"
+                                  ? "text-primary-blue-default dark:text-primary-blue-dark"
                                   : "text-gray-500 dark:text-slate-400",
                               )}
                             />

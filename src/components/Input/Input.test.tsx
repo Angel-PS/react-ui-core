@@ -38,6 +38,11 @@ describe('Input', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Campo requerido');
     });
 
+    it('se lee sobre blanco: el rojo de los bordes se queda en 3.8:1', () => {
+      render(<Input error="Campo requerido" />);
+      expect(screen.getByRole('alert')).toHaveClass('text-red-700', 'dark:text-alerts-error');
+    });
+
     it('no muestra mensaje de error cuando error es null', () => {
       render(<Input error={null} />);
       expect(screen.queryByRole('textbox')).toBeInTheDocument();

@@ -122,7 +122,7 @@ export const UserMenu = ({
             {username}
           </span>
         </span>
-        <span className="bg-primary-blue-default flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
+        <span className="bg-primary-blue-default dark:bg-primary-blue-darker flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm ring-2 ring-white dark:ring-slate-900">
           {avatar}
         </span>
       </button>
