@@ -119,10 +119,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={controlId}
-            className="label flex place-items-center gap-2"
+            className="label flex place-items-center gap-1"
           >
             {label}
-            {required && <span className="text-alerts-error ml-1">*</span>}
+            {required && <span className="text-alerts-error">*</span>}
             {color && (
               <div
                 className="h-2 w-2 rounded-full"
@@ -145,7 +145,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 type={type}
                 className={inputClass}
                 aria-required={required}
-                autoComplete="off"
+                autoComplete={props.autoComplete ?? "off"}
                 onFocus={handleFocus}
                 onInput={onInput}
                 onBlur={onBlur}
@@ -188,7 +188,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <span
             id={errorId}
             role="alert"
-            className="text-alerts-error mt-1 block text-xs font-medium"
+            className="mt-1 block text-xs font-medium text-red-700 dark:text-alerts-error"
           >
             {error}
           </span>

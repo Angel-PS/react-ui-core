@@ -11,12 +11,18 @@ export type SearchBarConfig = {
 
 export interface SearchToolbarLabels {
   searchPlaceholder: string;
+  /** Accessible name of the search box. */
+  search: string;
+  /** Accessible name of the clear (x) button. */
+  clear: string;
   addNew: string;
   resultCount: (count: number) => string;
 }
 
 const DEFAULT_SEARCH_TOOLBAR_LABELS: SearchToolbarLabels = {
   searchPlaceholder: "Search…",
+  search: "Search",
+  clear: "Clear",
   addNew: "Add new",
   resultCount: (count) => `${count} results`,
 };
@@ -131,9 +137,11 @@ export const SearchToolbar: FC<SearchToolbarProps> = ({
       <div className="focus-within:border-primary-blue-default focus-within:ring-primary-blue-light/50 flex max-w-sm min-w-[200px] flex-1 items-center gap-2 rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 shadow-xs transition focus-within:ring-2">
         <FontAwesomeIcon
           icon={faSearch}
-          className="shrink-0 text-xs text-gray-400 dark:text-slate-500"
+          aria-hidden="true"
+          className="shrink-0 text-xs text-gray-500 dark:text-slate-400"
         />
         <input
+          aria-label={l.search}
           value={search.input}
           onChange={(e) => search.change(e.target.value)}
           placeholder={placeholder ?? l.searchPlaceholder}
@@ -142,17 +150,18 @@ export const SearchToolbar: FC<SearchToolbarProps> = ({
         {search.input && (
           <button
             type="button"
+            aria-label={l.clear}
             onClick={search.clear}
-            className="bg-transparent p-0 text-xs text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300"
+            className="focus-visible:ring-primary-blue-hover rounded-sm bg-transparent p-0 text-xs text-gray-500 outline-none hover:text-gray-600 focus-visible:ring-2 dark:text-slate-400 dark:hover:text-slate-300"
           >
-            <FontAwesomeIcon icon={faTimes} />
+            <FontAwesomeIcon icon={faTimes} aria-hidden="true" />
           </button>
         )}
       </div>
 
       <div className="flex items-center gap-2">
         {totalCount !== undefined && (
-          <span className="hidden text-xs text-gray-400 dark:text-slate-500 sm:inline">
+          <span className="hidden text-xs text-gray-500 dark:text-slate-400 sm:inline">
             {l.resultCount(totalCount)}
           </span>
         )}

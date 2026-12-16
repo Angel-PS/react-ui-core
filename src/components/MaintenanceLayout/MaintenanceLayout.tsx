@@ -45,6 +45,10 @@ export interface MaintenanceLayoutLabels {
   addNew: string;
   /** Search box placeholder (a `searchBar.placeholder` still wins). */
   searchPlaceholder?: string;
+  /** Accessible name of the search box. Default: "Search". */
+  search?: string;
+  /** Accessible name of the search box's clear (x) button. Default: "Clear". */
+  clearSearch?: string;
   /** The "N results" text next to the toolbar actions. */
   resultCount?: (count: number) => string;
   /** Text for the freshness strip, only used when `refresh` is wired. */
@@ -55,6 +59,10 @@ export interface MaintenanceLayoutLabels {
     confirm: string;
     cancel: string;
     warning: string;
+    /** Accessible name of the dialog's close (x) button. Default: "Close". */
+    close?: string;
+    /** Announced to screen readers while the delete is in flight. */
+    loading?: string;
   };
 }
 
@@ -403,6 +411,8 @@ export const MaintenanceLayout: FC<MaintenanceLayoutProps> = ({
         cancelLabel={l.confirmDelete.cancel}
         warningFooter={l.confirmDelete.warning}
         itemDetails={deleteInfo?.details}
+        closeLabel={l.confirmDelete.close}
+        loadingLabel={l.confirmDelete.loading}
         isLoading={isDeleting}
         variant="danger"
       />
@@ -438,6 +448,8 @@ export const MaintenanceLayout: FC<MaintenanceLayoutProps> = ({
               ...(l.searchPlaceholder && {
                 searchPlaceholder: l.searchPlaceholder,
               }),
+              ...(l.search && { search: l.search }),
+              ...(l.clearSearch && { clear: l.clearSearch }),
               ...(l.resultCount && { resultCount: l.resultCount }),
             }}
           />

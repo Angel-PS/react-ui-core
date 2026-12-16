@@ -18,6 +18,7 @@ export default meta;
 type Story = StoryObj<typeof EmptyState>;
 
 export const Medium: Story = {};
+export const Large: Story = { args: { size: "lg", variant: "plain" } };
 export const Small: Story = {
   args: {
     size: "sm",

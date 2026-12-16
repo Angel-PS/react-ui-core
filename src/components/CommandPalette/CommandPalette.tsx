@@ -131,7 +131,7 @@ export const CommandPalette = ({
         <div className="flex items-center gap-3 border-b border-gray-100 px-4 dark:border-slate-800">
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
-            className="shrink-0 text-sm text-gray-400 dark:text-slate-500"
+            className="shrink-0 text-sm text-gray-500 dark:text-slate-400"
           />
           <input
             ref={inputRef}
@@ -150,7 +150,7 @@ export const CommandPalette = ({
             onKeyDown={handleKeyDown}
             className="h-14 flex-1 border-0 bg-transparent text-[15px] text-gray-800 placeholder:text-gray-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
           />
-          <kbd className="hidden shrink-0 rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-gray-400 sm:block dark:border-slate-800 dark:bg-slate-950 dark:text-slate-500">
+          <kbd className="hidden shrink-0 rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-gray-500 sm:block dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
             esc
           </kbd>
         </div>
@@ -164,7 +164,7 @@ export const CommandPalette = ({
           className="flex-1 overflow-y-auto p-2"
         >
           {filtered.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+            <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-slate-400">
               {l.empty}
             </p>
           ) : (
@@ -175,7 +175,7 @@ export const CommandPalette = ({
                 aria-label={section.title}
                 className="mb-1"
               >
-                <div className="px-2 pt-2 pb-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-slate-500">
+                <div className="px-2 pt-2 pb-1 text-[10px] font-bold tracking-wider text-gray-500 uppercase dark:text-slate-400">
                   {section.title}
                 </div>
                 <div className="space-y-0.5">
@@ -212,7 +212,7 @@ export const CommandPalette = ({
                           {item.label}
                         </span>
                         {item.groupLabel && (
-                          <span className="shrink-0 text-[11px] text-gray-400 dark:text-slate-500">
+                          <span className="shrink-0 text-[11px] text-gray-500 dark:text-slate-400">
                             {item.groupLabel}
                           </span>
                         )}
@@ -226,7 +226,7 @@ export const CommandPalette = ({
         </div>
 
         {/* Footer hint */}
-        <div className="flex items-center border-t border-gray-100 px-4 py-2.5 text-[11px] text-gray-400 dark:border-slate-800 dark:text-slate-500">
+        <div className="flex items-center border-t border-gray-100 px-4 py-2.5 text-[11px] text-gray-500 dark:border-slate-800 dark:text-slate-400">
           {l.hint}
         </div>
       </div>

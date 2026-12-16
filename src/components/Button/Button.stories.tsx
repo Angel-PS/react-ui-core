@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect } from "storybook/test";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "./Button";
@@ -25,6 +26,7 @@ const meta: Meta<typeof Button> = {
         "segment-brand-active",
         "segment-brand-inactive",
         "link",
+        "stretched",
         "chip",
         "fab",
       ],
@@ -122,6 +124,36 @@ export const Link: Story = {
       </Button>
     </p>
   ),
+};
+
+/** The text of a row that opens it. The row's other controls sit above, in `z-10`. */
+export const Stretched: Story = {
+  render: () => (
+    <div
+      data-testid="row"
+      className="relative flex items-center justify-between rounded-xl border border-gray-200 p-5 hover:bg-gray-50 dark:border-slate-800 dark:hover:bg-slate-800"
+    >
+      <Button type="button" variant="stretched" className="font-semibold">
+        María Ejemplo
+      </Button>
+      <Button
+        type="button"
+        variant="chip"
+        className="relative z-10 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+      >
+        Confirmada
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('[data-testid="row"]')!;
+    const { left, right, top, height } = row.getBoundingClientRect();
+    const buttonAt = (x: number) =>
+      document.elementFromPoint(x, top + height / 2)?.closest("button")?.textContent;
+    await expect(buttonAt(left + 3)).toBe("María Ejemplo");
+    await expect(buttonAt((left + right) / 2)).toBe("María Ejemplo");
+    await expect(buttonAt(right - 40)).toBe("Confirmada");
+  },
 };
 
 /** A status pill that is also a trigger; the tone comes from `className`. */

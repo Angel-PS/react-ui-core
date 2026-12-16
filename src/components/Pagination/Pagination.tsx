@@ -6,6 +6,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 export interface PaginationLabels {
+  /** Accessible name of the navigation landmark. */
+  pagination: string;
   rowsPerPage: string;
   previous: string;
   next: string;
@@ -14,6 +16,7 @@ export interface PaginationLabels {
 }
 
 const DEFAULT_PAGINATION_LABELS: PaginationLabels = {
+  pagination: "Pagination",
   rowsPerPage: "Rows per page",
   previous: "Previous",
   next: "Next",
@@ -28,6 +31,8 @@ export interface PaginationProps {
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
   rowsPerPageOptions?: number[];
+  /** A page is being fetched: the controls are disabled until it arrives. */
+  isLoading?: boolean;
   labels?: Partial<PaginationLabels>;
 }
 
@@ -72,6 +77,7 @@ export const Pagination: FC<PaginationProps> = ({
   onPageChange,
   onPageSizeChange,
   rowsPerPageOptions = DEFAULT_ROWS_PER_PAGE_OPTIONS,
+  isLoading = false,
   labels,
 }) => {
   const l = { ...DEFAULT_PAGINATION_LABELS, ...labels };
@@ -84,7 +90,7 @@ export const Pagination: FC<PaginationProps> = ({
 
   const goToPage = (newPage: number) => {
     const clamped = Math.min(Math.max(1, newPage), totalPages);
-    if (clamped === safePage) return;
+    if (isLoading || clamped === safePage) return;
     onPageChange(clamped);
   };
 
@@ -103,7 +109,7 @@ export const Pagination: FC<PaginationProps> = ({
         <select
           value={rowsPerPage}
           onChange={handleChangeRowsPerPage}
-          disabled={!onPageSizeChange}
+          disabled={!onPageSizeChange || isLoading}
           className="h-8! cursor-pointer rounded-lg border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2! py-0! text-xs text-slate-600 dark:text-slate-300 shadow-xs transition-colors hover:border-slate-300 focus:border-primary-blue-default focus:outline-none"
           aria-label={l.rowsPerPage}
         >
@@ -116,11 +122,15 @@ export const Pagination: FC<PaginationProps> = ({
         <span>{l.showing({ from, to, total: count })}</span>
       </div>
 
-      <div className="flex items-center gap-1">
+      <nav
+        aria-label={l.pagination}
+        aria-busy={isLoading || undefined}
+        className="flex items-center gap-1"
+      >
         <button
           type="button"
           onClick={() => goToPage(safePage - 1)}
-          disabled={safePage === 1}
+          disabled={safePage === 1 || isLoading}
           aria-label={l.previous}
           className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-gray-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-transparent"
         >
@@ -146,6 +156,7 @@ export const Pagination: FC<PaginationProps> = ({
               onClick={() => goToPage(item)}
               aria-label={l.goToPage(item)}
               aria-current={isActive ? "page" : undefined}
+              disabled={isLoading}
               className={
                 isActive
                   ? "bg-primary-blue-default flex size-9 cursor-default items-center justify-center rounded-lg text-sm font-semibold text-white shadow-sm"
@@ -160,13 +171,13 @@ export const Pagination: FC<PaginationProps> = ({
         <button
           type="button"
           onClick={() => goToPage(safePage + 1)}
-          disabled={safePage === totalPages}
+          disabled={safePage === totalPages || isLoading}
           aria-label={l.next}
           className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-gray-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 shadow-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:bg-transparent"
         >
           <FontAwesomeIcon icon={faChevronRight} className="h-3.5 w-3.5" />
         </button>
-      </div>
+      </nav>
     </div>
   );
 };

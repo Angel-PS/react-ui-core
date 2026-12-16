@@ -33,6 +33,12 @@ describe("EmptyState", () => {
     expect(screen.getByRole("status").className).not.toContain("py-10");
   });
 
+  it("uses larger text, in px, for size lg", () => {
+    render(<EmptyState title="Nothing" description="Yet" size="lg" />);
+    expect(screen.getByText("Nothing")).toHaveClass("text-[15px]");
+    expect(screen.getByText("Yet")).toHaveClass("text-[14px]");
+  });
+
   it("paints the recessed surface with semantic tokens so re-themes apply", () => {
     render(<EmptyState title="Nothing" />);
     const cls = screen.getByRole("status").className;

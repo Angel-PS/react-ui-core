@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { isPathActive, type SidebarLabels, type SidebarProps } from "./Sidebar.types";
 
 const DEFAULT_LABELS: SidebarLabels = {
+  navigation: "Main navigation",
   collapse: "Collapse sidebar",
   expand: "Expand sidebar",
   closeMobile: "Close menu",
@@ -70,7 +71,7 @@ export const Sidebar = ({
       {/* Sidebar panel */}
       <aside
         className={cn(
-          "fixed top-0 left-0 z-50 flex h-screen w-60 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200 ease-in-out lg:static lg:z-auto dark:border-slate-800 dark:bg-slate-900",
+          "fixed top-0 left-0 z-50 flex h-dvh w-60 flex-col border-r border-gray-200 bg-white transition-[width,transform] duration-200 ease-in-out lg:static lg:z-auto dark:border-slate-800 dark:bg-slate-900",
           isCollapsed ? "lg:w-[72px]" : "lg:w-60",
           isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           className,
@@ -96,7 +97,7 @@ export const Sidebar = ({
                 {brandIcon}
                 <span
                   className={cn(
-                    "text-primary-blue-darker truncate text-[14px] font-bold",
+                    "text-primary-blue-darker dark:text-primary-blue-dark truncate text-[14px] font-bold",
                     isCollapsed && "lg:hidden",
                   )}
                 >
@@ -110,7 +111,7 @@ export const Sidebar = ({
           {!isCollapsed && (
             <button
               onClick={onToggleCollapse}
-              className="hidden h-6 w-6 place-items-center rounded bg-transparent text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:grid dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+              className="hidden h-6 w-6 place-items-center rounded bg-transparent text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:grid dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
               aria-label={l.collapse}
             >
               <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
@@ -120,7 +121,7 @@ export const Sidebar = ({
           {/* Close button — mobile only */}
           <button
             onClick={onMobileClose}
-            className="grid h-6 w-6 place-items-center rounded bg-transparent text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:hidden dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+            className="grid h-6 w-6 place-items-center rounded bg-transparent text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
             aria-label={l.closeMobile}
           >
             <FontAwesomeIcon icon={faTimes} className="text-[12px]" />
@@ -131,7 +132,7 @@ export const Sidebar = ({
         {isCollapsed && (
           <button
             onClick={onToggleCollapse}
-            className="mx-auto mt-2 hidden h-7 w-7 place-items-center rounded bg-transparent text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:grid dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+            className="mx-auto mt-2 hidden h-7 w-7 place-items-center rounded bg-transparent text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-600 lg:grid dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
             aria-label={l.expand}
           >
             <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
@@ -141,6 +142,7 @@ export const Sidebar = ({
         {/* Navigation */}
         <nav
           className="flex-1 overflow-y-auto px-2 py-2"
+          aria-label={l.navigation}
           aria-busy={loading || undefined}
         >
           {/* While the consumer is still resolving what the user may see (e.g.
@@ -208,7 +210,7 @@ export const Sidebar = ({
                             "relative flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors",
                             isCollapsed && "lg:justify-center lg:px-0",
                             isActive
-                              ? "bg-primary-blue-lightest text-primary-blue-default font-semibold"
+                              ? "bg-primary-blue-lightest text-primary-blue-default dark:text-primary-blue-dark font-semibold"
                               : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100",
                           )}
                         >
@@ -221,8 +223,8 @@ export const Sidebar = ({
                               className={cn(
                                 "w-4 shrink-0 text-center text-[13px]",
                                 isActive
-                                  ? "text-primary-blue-default"
-                                  : "text-gray-400 dark:text-slate-500",
+                                  ? "text-primary-blue-default dark:text-primary-blue-dark"
+                                  : "text-gray-500 dark:text-slate-400",
                               )}
                             />
                           )}
@@ -258,7 +260,7 @@ export const Sidebar = ({
 
         {/* Build version */}
         {version && (
-          <div className="shrink-0 border-t border-gray-100 px-3 py-1.5 text-center text-[10px] text-gray-300 select-none dark:border-slate-800 dark:text-slate-600">
+          <div className="shrink-0 border-t border-gray-100 px-3 py-1.5 text-center text-[10px] text-gray-500 select-none dark:border-slate-800 dark:text-slate-400">
             <span className={cn(isCollapsed && "lg:hidden")}>{appName} </span>v
             {version}
           </div>

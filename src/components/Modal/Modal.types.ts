@@ -1,6 +1,8 @@
 import React from "react";
 
-export type ModalSize = "md" | "lg" | "xl" | "2xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
+
+export type ModalPlacement = "center" | "end";
 
 export interface ModalProps {
   title?: string;
@@ -30,9 +32,26 @@ export interface ModalProps {
    * built-in header entirely (e.g. ConfirmDialog renders its own close button).
    */
   headerContent?: React.ReactNode;
+  /** Pinned under the scrollable content (a sheet's actions). */
+  footer?: React.ReactNode;
   size?: ModalSize;
+  /**
+   * `end` docks the dialog to the right as a full-height sheet, and fills the
+   * screen on phones: for the details of a row, next to its list. Default: "center".
+   */
+  placement?: ModalPlacement;
+  /**
+   * Where the focus goes on close when whatever had it before is no longer there
+   * (the row that opened the dialog left the list). Must be focusable.
+   */
+  fallbackFocusRef?: React.RefObject<HTMLElement | null>;
   /** Extra classes merged onto the scrollable content area. */
   className?: string;
+  /**
+   * Extra classes merged onto the panel itself, winning over `size`: for a
+   * width the scale doesn't have (`panelClassName="max-w-sm"`).
+   */
+  panelClassName?: string;
   /** Accessible label for the close (X) button. Default: "Close". */
   closeLabel?: string;
   /** Last-resort accessible name of the dialog. Default: "Dialog". */

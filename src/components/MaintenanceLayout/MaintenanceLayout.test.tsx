@@ -239,4 +239,60 @@ describe("MaintenanceLayout — search debounce", () => {
     });
     expect(onSearchChange).toHaveBeenCalledWith("a");
   });
+
+  describe("accessible names", () => {
+    const named: MaintenanceLayoutProps = {
+      headers,
+      data: rows,
+      maintenanceType: "page",
+      createPath: "/new",
+      editPath: "/edit",
+      searchBar: {},
+      searchValue: "ali",
+      canDelete: true,
+      onDelete: () => {},
+      labels: {
+        search: "Buscar",
+        clearSearch: "Limpiar búsqueda",
+        confirmDelete: {
+          title: "Eliminar",
+          description: "¿Seguro?",
+          confirm: "Sí, eliminar",
+          cancel: "Cancelar",
+          warning: "Es permanente",
+          close: "Cerrar",
+          loading: "Eliminando...",
+        },
+      },
+      tableLabels: { actions: "Acciones" },
+    };
+
+    it("names the search box and its clear button", () => {
+      const onSearchChange = vi.fn();
+      render(<MaintenanceLayout {...named} onSearchChange={onSearchChange} />);
+      expect(screen.getByRole("textbox", { name: "Buscar" })).toHaveValue("ali");
+      fireEvent.click(screen.getByRole("button", { name: "Limpiar búsqueda" }));
+      expect(onSearchChange).toHaveBeenCalledWith("");
+    });
+
+    it("names the close button of the delete dialog", () => {
+      render(<MaintenanceLayout {...named} />);
+      fireEvent.click(screen.getAllByRole("button", { name: "Acciones" })[0]);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+      expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
+    });
+
+    it("announces the delete in flight", () => {
+      render(
+        <MaintenanceLayout {...named} onDelete={() => new Promise(() => {})} />,
+      );
+      fireEvent.click(screen.getAllByRole("button", { name: "Acciones" })[0]);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+      fireEvent.click(screen.getByRole("button", { name: "Sí, eliminar" }));
+      expect(screen.getByText("Eliminando...")).toHaveAttribute(
+        "role",
+        "status",
+      );
+    });
+  });
 });

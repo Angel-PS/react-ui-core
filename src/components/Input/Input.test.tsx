@@ -38,6 +38,11 @@ describe('Input', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Campo requerido');
     });
 
+    it('se lee sobre blanco: el rojo de los bordes se queda en 3.8:1', () => {
+      render(<Input error="Campo requerido" />);
+      expect(screen.getByRole('alert')).toHaveClass('text-red-700', 'dark:text-alerts-error');
+    });
+
     it('no muestra mensaje de error cuando error es null', () => {
       render(<Input error={null} />);
       expect(screen.queryByRole('textbox')).toBeInTheDocument();
@@ -226,6 +231,23 @@ describe('Input', () => {
         'aria-describedby',
         'extra days-error days-hint',
       );
+    });
+  });
+
+  describe('con máscara', () => {
+    it('conserva obligatorio, inválido y el error enlazado', () => {
+      render(<Input name="phone" label="Teléfono" mask="___" required error="Requerido" />);
+      const input = screen.getByLabelText(/Teléfono/);
+      expect(input).toHaveAttribute('aria-required', 'true');
+      expect(input).toHaveAttribute('aria-invalid', 'true');
+      expect(input).toHaveAccessibleDescription('Requerido');
+    });
+
+    it('permite sobreescribir autoComplete (por defecto "off")', () => {
+      const { rerender } = render(<Input label="Teléfono" mask="___" />);
+      expect(screen.getByLabelText('Teléfono')).toHaveAttribute('autocomplete', 'off');
+      rerender(<Input label="Teléfono" mask="___" autoComplete="tel" />);
+      expect(screen.getByLabelText('Teléfono')).toHaveAttribute('autocomplete', 'tel');
     });
   });
 });

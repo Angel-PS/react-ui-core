@@ -46,6 +46,17 @@ describe("ConfirmDialog", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
   });
 
+  it("announces loadingLabel while loading", () => {
+    const { rerender } = render(
+      <ConfirmDialog isOpen {...base} loadingLabel="Deleting..." />,
+    );
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    rerender(
+      <ConfirmDialog isOpen {...base} loadingLabel="Deleting..." isLoading />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Deleting...");
+  });
+
   it("is a dialog named by its title and described by its description", () => {
     render(<ConfirmDialog isOpen {...base} />);
     const dialog = screen.getByRole("dialog", { name: "Delete?" });
@@ -71,6 +82,13 @@ describe("ConfirmDialog", () => {
     expect(screen.getByRole("button", { name: "Cerrar" })).toHaveAttribute(
       "type",
       "button",
+    );
+  });
+
+  it("shows keyboard focus on the close button", () => {
+    render(<ConfirmDialog isOpen {...base} closeLabel="Cerrar" />);
+    expect(screen.getByRole("button", { name: "Cerrar" })).toHaveClass(
+      "focus-visible:ring-2",
     );
   });
 });

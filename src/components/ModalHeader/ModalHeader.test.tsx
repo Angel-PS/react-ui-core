@@ -51,6 +51,16 @@ describe("ModalHeader", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("has a 44 px close button that shows the keyboard focus", () => {
+    render(<ModalHeader {...base} isEdit={false} title={"Long ".repeat(40)} />);
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      "size-[44px]",
+      "shrink-0",
+      "focus-visible:ring-2",
+    );
+    expect(screen.getByRole("heading")).toHaveClass("break-words");
+  });
+
   it("puts headingId on the h2 so a dialog can be labelled by it", () => {
     render(
       <div role="dialog" aria-labelledby="role-title">

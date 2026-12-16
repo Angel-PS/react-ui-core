@@ -43,6 +43,25 @@ describe("isPathActive", () => {
 });
 
 describe("Sidebar", () => {
+  it("uses the readable blue on dark for the brand and the current page", () => {
+    render(<Sidebar {...baseProps} appName="Consola" />);
+    expect(screen.getByText("Consola")).toHaveClass("dark:text-primary-blue-dark");
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveClass("dark:text-primary-blue-dark");
+    expect(screen.getByRole("link", { name: "Products" })).not.toHaveClass("dark:text-primary-blue-dark");
+  });
+
+  it("is as tall as the visible viewport, like the shell it sits in", () => {
+    render(<Sidebar {...baseProps} />);
+    expect(screen.getByRole("complementary")).toHaveClass("h-dvh");
+  });
+
+  it("names its navigation, which is not the page's only one", () => {
+    const { rerender } = render(<Sidebar {...baseProps} />);
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    rerender(<Sidebar {...baseProps} labels={{ navigation: "Menú principal" }} />);
+    expect(screen.getByRole("navigation", { name: "Menú principal" })).toBeInTheDocument();
+  });
+
   it("renders groups and items", () => {
     render(<Sidebar {...baseProps} />);
     expect(screen.getByText("Operations")).toBeInTheDocument();

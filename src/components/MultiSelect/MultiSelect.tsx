@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { createPortal } from "react-dom";
+import { floatingContainerFor } from "../../lib/anchorFloating";
 import { useMultiSelect } from "./useMultiSelect";
 import { MultiSelectTrigger } from "./MultiSelectTrigger";
 import { MultiSelectDropdown } from "./MultiSelectDropdown";
@@ -34,15 +35,17 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
   labels: labelsProp,
 }) => {
   const labels = { ...DEFAULT_MULTISELECT_LABELS, ...labelsProp };
-  // The trigger is a `div role="button"`, which `<label htmlFor>` cannot target,
+  // The trigger is a `div role="combobox"`, which `<label htmlFor>` can't target,
   // so the label names it through `aria-labelledby` and focuses it on click.
   const baseId = useId();
   const labelId = `${baseId}-label`;
   const errorId = `${baseId}-error`;
+  const listboxId = `${baseId}-listbox`;
   const {
     isOpen,
     selectedIds,
     searchTerm,
+    activeId,
     selectedOptions,
     filteredOptions,
     selectClass,
@@ -51,6 +54,8 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
     portalRef,
     setIsOpen,
     setSearchTerm,
+    setActiveId,
+    closeAndFocusTrigger,
     handleToggleOption,
     handleRemoveTag,
   } = useMultiSelect({
@@ -77,10 +82,10 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         onClick={() => {
           if (!disabled) triggerRef.current?.focus();
         }}
-        className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-slate-300 mb-1"
+        className="label mb-1 ml-[2px] flex items-center gap-1 text-left text-[.9rem] font-semibold text-gray-700 dark:text-slate-300"
       >
         {label}
-        {required && <span className="text-red-500">*</span>}
+        {required && <span className="text-alerts-error">*</span>}
         {color && (
           <div
             className="h-2 w-2 rounded-full"
@@ -96,6 +101,8 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             labelId={labelId}
             errorId={error ? errorId : undefined}
             invalid={Boolean(error)}
+            required={required}
+            listboxId={listboxId}
             removeItemLabel={labels.removeItem}
             selectClass={selectClass}
             isOpen={isOpen}
@@ -111,14 +118,19 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
             createPortal(
               <MultiSelectDropdown
                 portalRef={portalRef}
+                listboxId={listboxId}
+                labelId={labelId}
                 labels={labels}
                 searchTerm={searchTerm}
                 filteredOptions={filteredOptions}
                 selectedIds={selectedIds}
+                activeId={activeId}
                 onSearchChange={setSearchTerm}
                 onToggleOption={handleToggleOption}
+                onActiveChange={setActiveId}
+                onClose={closeAndFocusTrigger}
               />,
-              document.body,
+              floatingContainerFor(triggerRef.current),
             )}
         </div>
       ) : (
@@ -130,7 +142,7 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
         <span
           id={errorId}
           role="alert"
-          className="mt-1 block text-sm text-red-500"
+          className="mt-1 block text-xs font-medium text-red-700 dark:text-alerts-error"
         >
           {error}
         </span>

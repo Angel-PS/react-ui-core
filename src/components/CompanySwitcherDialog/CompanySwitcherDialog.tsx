@@ -351,7 +351,7 @@ const CompanySwitcherDialogPanel = ({
           <FontAwesomeIcon
             icon={faMagnifyingGlass}
             aria-hidden="true"
-            className="shrink-0 text-sm text-gray-400 dark:text-slate-500"
+            className="shrink-0 text-sm text-gray-500 dark:text-slate-400"
           />
           <input
             ref={inputRef}

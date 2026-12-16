@@ -7,9 +7,15 @@ export { Input } from "./components/Input";
 export type { InputProps } from "./components/Input";
 export { Select } from "./components/Select";
 export type { SelectProps } from "./components/Select";
+export { Textarea } from "./components/Textarea";
+export type { TextareaProps } from "./components/Textarea";
 export { InputCheckbox, InputToggle } from "./components/InputToggle";
 export { SearchInput } from "./components/SearchInput";
 export type { SearchInputProps } from "./components/SearchInput";
+export { Combobox, DEFAULT_COMBOBOX_LABELS } from "./components/Combobox";
+export type { ComboboxProps, ComboboxLabels } from "./components/Combobox";
+export { PhoneInput, DEFAULT_PHONE_INPUT_LABELS, splitPhone } from "./components/PhoneInput";
+export type { PhoneInputProps, PhoneInputLabels, PhoneParts } from "./components/PhoneInput";
 export { MultiSelect, DEFAULT_MULTISELECT_LABELS } from "./components/MultiSelect";
 export type { MultiSelectProps, MultiSelectLabels } from "./components/MultiSelect";
 export {
@@ -67,7 +73,7 @@ export type { TrendProps, TrendLabels } from "./components/Trend";
 
 // ── Overlays ────────────────────────────────────────────────────────────────
 export { Modal } from "./components/Modal";
-export type { ModalProps, ModalSize } from "./components/Modal";
+export type { ModalPlacement, ModalProps, ModalSize } from "./components/Modal";
 export { ConfirmDialog } from "./components/ConfirmDialog";
 export type {
   ConfirmDialogProps,
@@ -91,6 +97,67 @@ export type {
 } from "./components/TableFreshnessBar";
 export { Pagination } from "./components/Pagination";
 export type { PaginationProps, PaginationLabels } from "./components/Pagination";
+
+// ── Floor plan ──────────────────────────────────────────────────────────────
+export {
+  FloorPlan,
+  FloorPlanCanvas,
+  FloorPlanZoneTabs,
+  FloorPlanLegend,
+  FloorPlanTableSwatch,
+  useFloorPlanScale,
+  floorPlanTones,
+  getFloorPlanToneStyle,
+  getFloorPlanLook,
+  FLOOR_PLAN_HATCH,
+  FLOOR_PLAN_CHECKED_FILL,
+  DEFAULT_FLOOR_PLAN_LABELS,
+  DEFAULT_FLOOR_PLAN_LEGEND_LABELS,
+} from "./components/FloorPlan";
+export type {
+  FloorPlanMode,
+  FloorPlanSelectionStyle,
+  FloorPlanLockedStyle,
+  FloorPlanLabels,
+  FloorPlanZoneTabsLabels,
+  FloorPlanTableNameParts,
+  FloorPlanNodeSize,
+  FloorPlanProps,
+  FloorPlanCanvasProps,
+  FloorPlanZoneTabsProps,
+  FloorPlanLegendItem,
+  FloorPlanLegendLabels,
+  FloorPlanLegendProps,
+  FloorPlanTableSwatchProps,
+  FloorPlanScaleState,
+  FloorPlanToneStyle,
+  FloorPlanLookState,
+} from "./components/FloorPlan";
+export {
+  FLOOR_PLAN_WIDTH,
+  FLOOR_PLAN_HEIGHT,
+  FLOOR_PLAN_GRID,
+  FLOOR_PLAN_MIN_TABLE_SIZE,
+  FLOOR_PLAN_DEFAULT_TABLE_SIZE,
+  FLOOR_PLAN_DEFAULT_TABLE_SEATS,
+  FLOOR_PLAN_ROTATION_STEP,
+  FLOOR_PLAN_NO_ZONE,
+  FLOOR_PLAN_TOUCH_TARGET_PX,
+  snapToGrid,
+  normalizeRotation,
+  geometryOf,
+  sameGeometry,
+  moveGeometry,
+  resizeGeometry,
+  rotateGeometry,
+  computeFloorPlanScale,
+  getTouchMinScale,
+  isUnzonedTable,
+  hasUnzonedTables,
+  filterTablesByZone,
+  toggleSelection,
+} from "./lib/floorPlan";
+export type { FloorPlanScaleResult, FloorPlanSelectionMode } from "./lib/floorPlan";
 
 // ── Filters ─────────────────────────────────────────────────────────────────
 export {
@@ -280,4 +347,13 @@ export type {
   ExpandField,
   PageAction,
   TableColumnPref,
+  FloorPlanTable,
+  FloorPlanTableShape,
+  FloorPlanZone,
+  FloorPlanGeometry,
+  FloorPlanTone,
+  FloorPlanStatus,
+  FloorPlanLock,
+  FloorPlanZoneFilter,
+  FloorPlanResizeCorner,
 } from "./types";
