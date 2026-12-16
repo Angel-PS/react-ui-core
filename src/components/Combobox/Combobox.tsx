@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useAnchoredPosition } from "../../hooks/useAnchoredPosition";
 import { floatingContainerFor } from "../../lib/anchorFloating";
 import { normalize } from "../../lib/normalize";
@@ -340,7 +340,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
               autoFocus={autoFocus}
               className={cn(
                 "base-input w-full",
-                hasValue && !disabled && !readOnly && "pr-10",
+                !disabled && !readOnly && "pr-10 text-ellipsis",
                 className,
                 error && "border-alerts-error",
               )}
@@ -367,6 +367,18 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
               >
                 <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
               </button>
+            )}
+            {/* Says there is a list behind what otherwise looks like a plain
+                text field. Not a control: a press goes through to the input. */}
+            {!hasValue && !disabled && !readOnly && (
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs text-gray-500 transition-transform duration-200 motion-reduce:transition-none dark:text-slate-400",
+                  isExpanded && "rotate-180",
+                )}
+              />
             )}
           </div>
         )}

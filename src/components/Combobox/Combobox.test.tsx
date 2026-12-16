@@ -225,6 +225,18 @@ describe('Combobox', () => {
     });
   });
 
+  it('una flecha avisa de que hay una lista, hasta que se elige', () => {
+    const { container } = render(<Host />);
+    const arrow = () => container.querySelector('.fa-chevron-down');
+    expect(arrow()).toHaveAttribute('aria-hidden', 'true');
+    expect(arrow()).toHaveClass('pointer-events-none');
+    expect(arrow()).not.toHaveClass('rotate-180');
+    fireEvent.focus(input());
+    expect(arrow()).toHaveClass('rotate-180');
+    fireEvent.click(screen.getByRole('option', { name: 'Ana Pérez' }));
+    expect(arrow()).toBeNull();
+  });
+
   describe('selección y limpieza', () => {
     it('elegir cierra la lista, bloquea el texto y avisa', () => {
       const onChange = vi.fn();

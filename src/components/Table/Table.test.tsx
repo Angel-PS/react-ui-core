@@ -335,6 +335,23 @@ describe("Table", () => {
       expect(firstCellButton()).toHaveFocus();
     });
 
+    it("says with an arrow that the row opens, and only then", () => {
+      const { container, unmount } = render(
+        <Table headers={headers} data={data} />,
+      );
+      expect(container.querySelector(".fa-chevron-right")).toBeNull();
+      unmount();
+
+      openable({ actions: [] });
+      const row = firstCellButton().closest("tr")!;
+      const arrow = row.lastElementChild!.querySelector(".fa-chevron-right");
+      expect(arrow).toHaveAttribute("aria-hidden", "true");
+      // Every row as wide as the header, or the columns would not line up.
+      expect(row.children).toHaveLength(
+        document.querySelector("thead tr")!.children.length,
+      );
+    });
+
     it("leaves the row's own controls alone", () => {
       const onRowOpen = openable();
       fireEvent.click(screen.getAllByRole("button", { name: "Actions" })[0]);

@@ -43,7 +43,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="h-auto flex-1 border-0 bg-transparent px-0 text-sm text-gray-700 dark:text-slate-300 outline-none placeholder:text-gray-400 dark:placeholder:text-slate-500"
+        // `min-w-0`: an input has a width of its own, and in a narrow toolbar it
+        // would stick out of the box it is drawn in.
+        className="h-auto min-w-0 flex-1 text-ellipsis border-0 bg-transparent px-0 text-sm text-gray-700 dark:text-slate-300 outline-none placeholder:text-gray-400 dark:placeholder:text-slate-500"
       />
       {value && (
         <button

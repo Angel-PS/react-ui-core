@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEllipsisVertical,
   faChevronDown,
+  faChevronRight,
   faArrowUp,
   faArrowDown,
   faInbox,
@@ -96,7 +97,8 @@ export interface TableProps {
   /**
    * Opens a row's detail. The first column becomes a button (what the keyboard
    * and screen readers use) and a click anywhere else on the row does the same,
-   * except on its own controls or while text is being selected.
+   * except on its own controls or while text is being selected. An arrow at the
+   * end of the row says it opens.
    */
   onRowOpen?: (id: string | number) => void;
   /** Marks the row whose detail is open (`aria-current`). */
@@ -444,7 +446,10 @@ export const Table = ({
   const hasActionsColumn = actions.length > 0;
   const hasExpandColumn = !!expandFields?.length;
   const totalCols =
-    headers.length + (hasActionsColumn ? 1 : 0) + (hasExpandColumn ? 1 : 0);
+    headers.length +
+    (hasActionsColumn ? 1 : 0) +
+    (hasExpandColumn ? 1 : 0) +
+    (onRowOpen ? 1 : 0);
 
   // Controlled sort, derived from the `sort` prop ("key" asc, "-key" desc).
   const activeSortKey = sort?.startsWith("-") ? sort.slice(1) : sort;
@@ -563,6 +568,7 @@ export const Table = ({
                   <span className="sr-only">{l.actions}</span>
                 </th>
               )}
+              {onRowOpen && <td className="w-10" />}
             </tr>
           </thead>
 
@@ -601,6 +607,7 @@ export const Table = ({
                       <div className="skeleton mx-auto h-4 w-4" />
                     </td>
                   )}
+                  {onRowOpen && <td />}
                 </tr>
               ))}
             {!isLoading && data.length === 0 && (
@@ -845,6 +852,17 @@ export const Table = ({
                               />
                             </button>
                           )}
+                        </td>
+                      )}
+
+                      {/* Decorative: the first column's button already says it. */}
+                      {onRowOpen && (
+                        <td className="w-10 py-3.5 pr-5 text-right">
+                          <FontAwesomeIcon
+                            icon={faChevronRight}
+                            aria-hidden="true"
+                            className="text-[11px] text-slate-400 transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-slate-600 motion-reduce:transition-none dark:text-slate-500 dark:group-hover:text-slate-200"
+                          />
                         </td>
                       )}
                     </tr>
