@@ -122,7 +122,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       isServerMode || !query
         ? options
         : options.filter((option) =>
-            normalize(String(option.label)).includes(normalize(query)),
+            [option.label, option.description ?? ""].some((text) =>
+              normalize(String(text)).includes(normalize(query)),
+            ),
           );
     const isBusy = isServerMode && (isSearching || isDebouncing);
     // While a search is pending `options` still belongs to the previous query.
@@ -421,7 +423,22 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
                       if (pressedWithTouch.current) inputRef.current?.blur();
                     }}
                   >
-                    {option.label}
+                    {option.description ? (
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="min-w-0">{option.label}</span>
+                        <span
+                          className={cn(
+                            "shrink-0 text-[0.8125rem] font-normal tabular-nums",
+                            index !== activeIndex &&
+                              "text-gray-500 dark:text-slate-400",
+                          )}
+                        >
+                          {option.description}
+                        </span>
+                      </span>
+                    ) : (
+                      option.label
+                    )}
                   </li>
                 ))}
               </ul>

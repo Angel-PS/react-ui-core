@@ -93,6 +93,16 @@ export interface TableProps {
    * app color its own statuses without mutating the shared map.
    */
   statusStyles?: Record<string, StatusStyle>;
+  /**
+   * Opens a row's detail. The first column becomes a button (what the keyboard
+   * and screen readers use) and a click anywhere else on the row does the same,
+   * except on its own controls or while text is being selected.
+   */
+  onRowOpen?: (id: string | number) => void;
+  /** Marks the row whose detail is open (`aria-current`). */
+  selectedRowId?: string | number | null;
+  /** Replaces the "No records" body, e.g. an `<EmptyState variant="plain">`. */
+  emptyState?: React.ReactNode;
   labels?: Partial<TableLabels>;
 }
 
@@ -129,9 +139,13 @@ function getAvatarColor(id: string | number): string {
   return AVATAR_COLORS[num % AVATAR_COLORS.length];
 }
 
+/** A click on a control of the row belongs to that control, not to the row. */
+const ROW_CONTROLS = "a, button, input, select, textarea, label";
+
 type AvatarCellProps = {
   id: string | number;
-  name: string | number;
+  name: React.ReactNode;
+  initialsOf: string;
   subtitle?: string | number;
   alignClass: string;
   cellKey: string;
@@ -140,6 +154,7 @@ type AvatarCellProps = {
 const AvatarCell = ({
   id,
   name,
+  initialsOf,
   subtitle,
   alignClass,
   cellKey,
@@ -156,7 +171,7 @@ const AvatarCell = ({
             "linear-gradient(135deg, rgba(255,255,255,0.22), rgba(0,0,0,0.10))",
         }}
       >
-        {getInitials(String(name))}
+        {getInitials(initialsOf)}
       </div>
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-gray-800 dark:text-slate-100">
@@ -296,6 +311,9 @@ export const Table = ({
   paginationLabels,
   rowsPerPageOptions,
   statusStyles,
+  onRowOpen,
+  selectedRowId,
+  emptyState,
   labels,
 }: TableProps) => {
   const l: TableLabels = {
@@ -398,6 +416,20 @@ export const Table = ({
     setMenuPosition(null);
     menuOpenerRef.current = document.activeElement as HTMLElement | null;
     setContextMenu({ x: e.clientX, y: e.clientY, rowId: row.id });
+  };
+
+  const handleRowClick = (
+    e: React.MouseEvent<HTMLTableRowElement>,
+    row: RowColumn,
+  ) => {
+    if ((e.target as HTMLElement).closest(ROW_CONTROLS)) return;
+    // Dragging over an id to copy it ends in a click; that is not "open".
+    if (window.getSelection()?.toString()) return;
+    // So a dialog opened from here gives focus back to the row.
+    e.currentTarget
+      .querySelector<HTMLButtonElement>("[data-row-open]")
+      ?.focus({ preventScroll: true });
+    onRowOpen?.(row.id);
   };
 
   const openMenuRow =
@@ -574,14 +606,16 @@ export const Table = ({
             {!isLoading && data.length === 0 && (
               <tr>
                 <td colSpan={totalCols} className="px-5 py-16 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400">
-                      <FontAwesomeIcon icon={faInbox} className="text-lg" />
-                    </span>
-                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                      {l.noRecords}
-                    </span>
-                  </div>
+                  {emptyState ?? (
+                    <div className="flex flex-col items-center gap-3">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400">
+                        <FontAwesomeIcon icon={faInbox} className="text-lg" />
+                      </span>
+                      <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                        {l.noRecords}
+                      </span>
+                    </div>
+                  )}
                 </td>
               </tr>
             )}
@@ -590,11 +624,21 @@ export const Table = ({
                 const visibleActions = getVisibleActions(row);
                 const isExpanded = expandedRows.has(row.id);
                 const canExpand = hasExpandColumn && !!row.expandData;
+                const isSelected =
+                  selectedRowId != null && selectedRowId === row.id;
 
                 return (
                   <React.Fragment key={rowIndex}>
                     <tr
-                      className="group transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      aria-current={isSelected || undefined}
+                      className={`group transition-colors duration-150 ${
+                        isSelected
+                          ? "bg-primary-blue-lightest"
+                          : "hover:bg-slate-50 dark:hover:bg-slate-800"
+                      } ${onRowOpen ? "cursor-pointer" : ""}`}
+                      onClick={
+                        onRowOpen ? (e) => handleRowClick(e, row) : undefined
+                      }
                       onContextMenu={(e) => handleContextMenu(e, row)}
                     >
                       {/* ── Expand toggle cell ── */}
@@ -628,7 +672,7 @@ export const Table = ({
                         </td>
                       )}
 
-                      {headers.map((header) => {
+                      {headers.map((header, colIndex) => {
                         const column = row.columns.find(
                           (c) => c.accessor === header.accessor,
                         );
@@ -644,6 +688,29 @@ export const Table = ({
                           ? `text-${header.justify}`
                           : "text-left";
                         const key = `${rowIndex}-${column.accessor}`;
+                        const opener = (content: React.ReactNode) =>
+                          onRowOpen && colIndex === 0 ? (
+                            <button
+                              type="button"
+                              data-row-open="true"
+                              className="focus-visible:ring-primary-blue-hover max-w-full cursor-pointer truncate rounded-sm bg-transparent p-0 text-left align-top font-[inherit] text-inherit outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                              onClick={() => onRowOpen(row.id)}
+                            >
+                              {content}
+                            </button>
+                          ) : (
+                            content
+                          );
+
+                        if (column.node !== undefined)
+                          return (
+                            <td
+                              key={key}
+                              className={`px-5 py-3.5 text-sm text-slate-700 dark:text-slate-100 ${alignClass}`}
+                            >
+                              {opener(column.node)}
+                            </td>
+                          );
 
                         switch (column.dataType) {
                           case "date":
@@ -652,11 +719,13 @@ export const Table = ({
                                 key={key}
                                 className={`truncate px-5 py-3.5 text-sm text-slate-500 dark:text-slate-300 ${alignClass}`}
                               >
-                                {formatDate(
-                                  String(column.value),
-                                  "DD-MM-YYYY",
-                                  false,
-                                  timeZone,
+                                {opener(
+                                  formatDate(
+                                    String(column.value),
+                                    "DD-MM-YYYY",
+                                    false,
+                                    timeZone,
+                                  ),
                                 )}
                               </td>
                             );
@@ -666,11 +735,13 @@ export const Table = ({
                                 key={key}
                                 className={`truncate px-5 py-3.5 text-sm text-slate-500 dark:text-slate-300 ${alignClass}`}
                               >
-                                {formatDate(
-                                  String(column.value),
-                                  "DD-MM-YYYY",
-                                  true,
-                                  timeZone,
+                                {opener(
+                                  formatDate(
+                                    String(column.value),
+                                    "DD-MM-YYYY",
+                                    true,
+                                    timeZone,
+                                  ),
                                 )}
                               </td>
                             );
@@ -724,7 +795,8 @@ export const Table = ({
                                 key={key}
                                 cellKey={key}
                                 id={row.id}
-                                name={column.value}
+                                name={opener(column.value)}
+                                initialsOf={String(column.value)}
                                 subtitle={column.subValue}
                                 alignClass={alignClass}
                               />
@@ -739,14 +811,14 @@ export const Table = ({
                                 column.subValue !== "" ? (
                                   <>
                                     <span className="block truncate">
-                                      {column.value}
+                                      {opener(column.value)}
                                     </span>
                                     <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
                                       {column.subValue}
                                     </span>
                                   </>
                                 ) : (
-                                  column.value
+                                  opener(column.value)
                                 )}
                               </td>
                             );

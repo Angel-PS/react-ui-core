@@ -53,6 +53,11 @@ Plano del salón. Se extrae de BluePOS (`components/ui/restaurant/floor-plan`) p
 - Un arrastre se previsualiza dentro del componente: `onGeometryChange` llega en cada paso y `onGeometryCommit` una vez al soltar.
 - `minScale`: por debajo, el plano deja de encogerse y se desplaza de lado.
 
+**Tablas y buscador** (los pidió la consola DGII; nada cambia si no se usan):
+
+- `Table`: `onRowOpen` abre el detalle de una fila (la primera columna pasa a ser un botón y el clic en el resto de la fila hace lo mismo), `selectedRowId` marca la fila abierta, `emptyState` sustituye al texto «sin registros» y `Column.node` dibuja contenido propio en una celda.
+- `Combobox`: `Option.description` muestra un segundo dato a la derecha (p. ej. el RNC) y también se busca por él.
+
 ---
 
 ## Novedades en 0.7.0

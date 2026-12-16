@@ -38,6 +38,23 @@ const optionsShown = () => screen.queryAllByRole('option').map((o) => o.textCont
 const flushBlur = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 5)));
 
 describe('Combobox', () => {
+  it('muestra la descripción de cada opción y también busca por ella', () => {
+    render(
+      <Host
+        options={[
+          { value: 'a', label: 'Ferretería', description: '101000100' },
+          { value: 'b', label: 'Farmacia', description: '101020374' },
+        ]}
+      />,
+    );
+    fireEvent.focus(input());
+    expect(optionsShown()).toEqual(['Ferretería101000100', 'Farmacia101020374']);
+    fireEvent.change(input(), { target: { value: '20374' } });
+    expect(optionsShown()).toEqual(['Farmacia101020374']);
+    fireEvent.click(screen.getByRole('option'));
+    expect(input()).toHaveValue('Farmacia');
+  });
+
   describe('etiqueta y estado del campo', () => {
     it('asocia el label al input con htmlFor + id', () => {
       render(<Host />);

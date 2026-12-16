@@ -297,4 +297,95 @@ describe("Table", () => {
       expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
     });
   });
+
+  describe("rows that open a detail", () => {
+    const openable = (props = {}) => {
+      const onRowOpen = vi.fn();
+      render(
+        <Table
+          headers={headers}
+          data={data}
+          actions={[{ label: "Edit", icon: null, onClick: vi.fn() }]}
+          onRowOpen={onRowOpen}
+          {...props}
+        />,
+      );
+      return onRowOpen;
+    };
+    const firstCellButton = () =>
+      document.querySelector<HTMLButtonElement>("[data-row-open]")!;
+
+    it("renders no extra button when the rows do not open", () => {
+      render(<Table headers={headers} data={data} />);
+      expect(firstCellButton()).toBeNull();
+    });
+
+    it("opens from the first column's button and from the rest of the row", () => {
+      const onRowOpen = openable();
+      fireEvent.click(firstCellButton());
+      expect(onRowOpen).toHaveBeenCalledTimes(1);
+      fireEvent.click(firstCellButton().closest("tr")!.lastElementChild!);
+      expect(onRowOpen).toHaveBeenCalledTimes(2);
+      expect(onRowOpen).toHaveBeenLastCalledWith(1);
+    });
+
+    it("moves focus to the row's button, so a dialog can give it back", () => {
+      openable();
+      fireEvent.click(firstCellButton().closest("tr")!);
+      expect(firstCellButton()).toHaveFocus();
+    });
+
+    it("leaves the row's own controls alone", () => {
+      const onRowOpen = openable();
+      fireEvent.click(screen.getAllByRole("button", { name: "Actions" })[0]);
+      expect(onRowOpen).not.toHaveBeenCalled();
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+    });
+
+    it("does not open while text is being selected", () => {
+      const onRowOpen = openable();
+      const selection = vi
+        .spyOn(window, "getSelection")
+        .mockReturnValue({ toString: () => "131" } as Selection);
+      fireEvent.click(firstCellButton().closest("tr")!);
+      expect(onRowOpen).not.toHaveBeenCalled();
+      selection.mockRestore();
+    });
+
+    it("marks the row whose detail is open", () => {
+      openable({ selectedRowId: 1 });
+      expect(firstCellButton().closest("tr")).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+    });
+  });
+
+  it("draws a cell's node instead of its value", () => {
+    render(
+      <Table
+        headers={headers}
+        data={[
+          {
+            id: 1,
+            columns: [{ value: "raw", accessor: "name", node: <em>Chip</em> }],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Chip")).toBeInTheDocument();
+    expect(screen.queryByText("raw")).toBeNull();
+  });
+
+  it("replaces the empty body with emptyState", () => {
+    render(
+      <Table
+        headers={headers}
+        data={[]}
+        emptyState={<p>Nothing received yet</p>}
+      />,
+    );
+    expect(screen.getByText("Nothing received yet")).toBeInTheDocument();
+    expect(screen.queryByText("No records")).toBeNull();
+  });
 });
