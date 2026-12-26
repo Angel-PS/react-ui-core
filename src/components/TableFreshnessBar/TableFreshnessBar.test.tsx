@@ -115,4 +115,22 @@ describe("TableFreshnessBar", () => {
     }
     expect(anchored).toBe(true);
   });
+
+  it("inline keeps the stamp and a named button, without the strip or the dot", () => {
+    const onRefresh = vi.fn();
+    const { container } = render(
+      <TableFreshnessBar
+        variant="inline"
+        updatedAt={Date.now() - 5_000}
+        onRefresh={onRefresh}
+      />,
+    );
+    expect(screen.getByText("Updated just now")).toBeInTheDocument();
+    expect(dot(container)).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass("border-b");
+    const button = screen.getByRole("button", { name: /Refresh the table data/ });
+    expect(button).not.toHaveTextContent("Refresh");
+    fireEvent.click(button);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
 });

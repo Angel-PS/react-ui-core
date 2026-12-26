@@ -37,6 +37,8 @@ export interface FormActionsProps {
    * where neither verb fits (e.g. "Save", "Send invite").
    */
   submitLabel?: string;
+  /** Announced to screen readers while `isPending` (see `Button`). */
+  loadingLabel?: string;
   className?: string;
   /** Button text. Shallow-merged over the English defaults. */
   labels?: Partial<FormActionsLabels>;
@@ -54,6 +56,7 @@ export const FormActions = ({
   cancelDisabled = false,
   cancelVariant = "cancel",
   submitLabel,
+  loadingLabel,
   className,
   labels,
 }: FormActionsProps) => {
@@ -73,6 +76,7 @@ export const FormActions = ({
         variant="primary"
         disabled={isPending || submitDisabled}
         loading={isPending}
+        loadingLabel={loadingLabel}
       >
         {submitLabel ?? (isEdit ? l.update : l.create)}
       </Button>

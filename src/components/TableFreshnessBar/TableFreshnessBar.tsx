@@ -45,6 +45,13 @@ export interface TableFreshnessBarProps {
   locale?: string;
   /** IANA zone for the absolute tooltip. Omit for the viewer's own zone. */
   timeZone?: string;
+  /**
+   * `bar` (default) is its own strip above the column headers. `inline` is only
+   * the stamp and an icon button, to sit at the end of a toolbar that already
+   * has a search or filters.
+   */
+  variant?: "bar" | "inline";
+  className?: string;
   labels?: Partial<TableFreshnessLabels>;
 }
 
@@ -66,8 +73,11 @@ export const TableFreshnessBar: FC<TableFreshnessBarProps> = ({
   staleAfterMs = DEFAULT_STALE_AFTER_MS,
   locale = "en",
   timeZone,
+  variant = "bar",
+  className,
   labels,
 }) => {
+  const isInline = variant === "inline";
   const l: TableFreshnessLabels = { ...DEFAULT_LABELS, ...labels };
   const elapsed = useElapsedSince(updatedAt);
 
@@ -113,19 +123,29 @@ export const TableFreshnessBar: FC<TableFreshnessBarProps> = ({
   // shell whose <main> scrolls, its static position lands below the shell —
   // the window grows a white band under the layout.
   return (
-    <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-gray-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
+    <div
+      className={cn(
+        "relative flex items-center",
+        isInline
+          ? "gap-1"
+          : "flex-wrap justify-between gap-x-3 gap-y-1.5 border-b border-gray-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900",
+        className,
+      )}
+    >
       <span
         title={tooltip}
         className="flex min-w-0 items-center gap-2 text-xs text-gray-500 dark:text-slate-400"
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-200",
-            dotClass,
-            isRefreshing && "animate-pulse motion-reduce:animate-none",
-          )}
-        />
+        {!isInline && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-200",
+              dotClass,
+              isRefreshing && "animate-pulse motion-reduce:animate-none",
+            )}
+          />
+        )}
         <span className="truncate">{stamp}</span>
       </span>
 
@@ -136,7 +156,10 @@ export const TableFreshnessBar: FC<TableFreshnessBarProps> = ({
         disabled={isRefreshing}
         title={l.refresh}
         aria-label={tooltip ? `${l.ariaLabel}. ${tooltip}` : l.ariaLabel}
-        className="focus-visible:ring-primary-blue-light inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 px-2.5 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default"
+        className={cn(
+          "focus-visible:ring-primary-blue-light inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 px-2.5 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default",
+          isInline && "size-9 justify-center px-0",
+        )}
       >
         <FontAwesomeIcon
           icon={faArrowsRotate}
@@ -146,7 +169,7 @@ export const TableFreshnessBar: FC<TableFreshnessBarProps> = ({
             isRefreshing && "animate-spin motion-reduce:animate-none",
           )}
         />
-        <span className="hidden sm:inline">{l.refresh}</span>
+        {!isInline && <span className="hidden sm:inline">{l.refresh}</span>}
       </Button>
 
       <span aria-live="polite" className="sr-only">

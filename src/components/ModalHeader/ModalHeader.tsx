@@ -69,7 +69,7 @@ export const ModalHeader = ({
       <div className="min-w-0 flex-1">
         <h2
           id={headingId}
-          className="text-base leading-tight font-bold text-gray-900 dark:text-slate-100"
+          className="text-base leading-tight font-bold break-words text-gray-900 dark:text-slate-100"
         >
           {isEdit ? title : createTitle}
         </h2>
@@ -82,7 +82,8 @@ export const ModalHeader = ({
         type="button"
         onClick={onClose}
         aria-label={l.close}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-transparent text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+        // 44 px, in px: the root font is 14 px on phones.
+        className="focus-visible:ring-primary-blue-light -mr-1.5 flex size-[44px] shrink-0 items-center justify-center rounded-lg bg-transparent text-gray-500 transition-colors outline-none hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
       >
         <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
       </button>

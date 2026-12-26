@@ -40,6 +40,11 @@ export interface UseDialogA11yOptions {
   dialogRef: React.RefObject<HTMLElement | null>;
   /** Called when Escape is pressed on the top-most dialog. Omit to disable. */
   onEscape?: () => void;
+  /**
+   * Takes the focus on close when the element that had it before the dialog opened
+   * is gone. Without it the focus falls to the top of the page.
+   */
+  fallbackFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -54,8 +59,22 @@ export interface UseDialogA11yOptions {
  * browser's native tab order takes over, instead of the dialog yanking focus
  * back and breaking those menus.
  */
-export function useDialogA11y({ id, dialogRef, onEscape }: UseDialogA11yOptions) {
+export function useDialogA11y({
+  id,
+  dialogRef,
+  onEscape,
+  fallbackFocusRef,
+}: UseDialogA11yOptions) {
   const onEscapeRef = useRef(onEscape);
+
+  // Who had the focus at the first render. By the time the effects run it may be on
+  // a child with `autoFocus` or, in StrictMode, on the dialog itself: both are gone
+  // when it closes, and the focus had nowhere to go back to.
+  const opener = useRef(
+    typeof document === "undefined"
+      ? null
+      : (document.activeElement as HTMLElement | null),
+  );
 
   useEffect(() => {
     onEscapeRef.current = onEscape;
@@ -89,7 +108,13 @@ export function useDialogA11y({ id, dialogRef, onEscape }: UseDialogA11yOptions)
   // Move focus into the dialog on open and hand it back on close.
   useEffect(() => {
     const node = dialogRef.current;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+
+    // Later is better, as long as it is outside: a menu that opened the dialog has
+    // had time to return the focus to its button.
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused && focused !== document.body && !node?.contains(focused)) {
+      opener.current = focused;
+    }
 
     // A child may have claimed focus already (an `autoFocus` input). Don't
     // steal it — only focus the shell when nothing inside is focused.
@@ -105,17 +130,24 @@ export function useDialogA11y({ id, dialogRef, onEscape }: UseDialogA11yOptions)
       // mount/unmount/mount the re-mounted dialog has already taken focus by
       // the time this runs, so the restore is skipped instead of fighting it.
       requestAnimationFrame(() => {
-        if (!previouslyFocused?.isConnected) return;
+        // `<body>` is what the browser reports when nobody has the focus (the
+        // button that opened this was disabled while it worked): it is not a
+        // place to go back to.
+        const target =
+          opener.current?.isConnected && opener.current !== document.body
+            ? opener.current
+            : fallbackFocusRef?.current;
+        if (!target) return;
         const active = document.activeElement;
         const focusIsUnclaimed =
           !active ||
           active === document.body ||
           active === document.documentElement;
         if (!focusIsUnclaimed) return;
-        previouslyFocused.focus?.({ preventScroll: true });
+        target.focus?.({ preventScroll: true });
       });
     };
-  }, [dialogRef]);
+  }, [dialogRef, fallbackFocusRef]);
 
   const onDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key !== "Tab" || event.defaultPrevented) return;

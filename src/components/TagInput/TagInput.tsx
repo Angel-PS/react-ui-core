@@ -226,7 +226,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(function Tag
         <span
           id={errorId}
           role="alert"
-          className="text-alerts-error mt-1 block text-xs font-medium"
+          className="mt-1 block text-xs font-medium text-red-700 dark:text-alerts-error"
         >
           {shownError}
         </span>

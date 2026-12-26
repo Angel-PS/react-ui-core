@@ -14,6 +14,9 @@ export default meta;
 type Story = StoryObj<typeof ErrorState>;
 
 export const Default: Story = {};
+export const WithTitle: Story = {
+  args: { title: "The reservations couldn't be loaded", message: "No connection to the server." },
+};
 export const Retrying: Story = { args: { isRetrying: true } };
 export const Dark: Story = {
   render: (args) => (

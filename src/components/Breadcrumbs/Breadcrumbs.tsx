@@ -116,7 +116,7 @@ export const Breadcrumbs = ({
                     onClick={() => setOverflowOpen((o) => !o)}
                     title={l.ellipsisLabel}
                     aria-label={l.ellipsisLabel}
-                    className="rounded border-0 bg-transparent px-1.5 py-0.5 text-[14px] leading-none text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                    className="rounded border-0 bg-transparent px-1.5 py-0.5 text-[14px] leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   >
                     …
                   </button>
@@ -138,7 +138,7 @@ export const Breadcrumbs = ({
                         ) : (
                           <span
                             key={j}
-                            className="block w-full cursor-default px-3 py-1.5 text-left text-[12px] text-gray-400 dark:text-slate-500"
+                            className="block w-full cursor-default px-3 py-1.5 text-left text-[12px] text-gray-500 dark:text-slate-400"
                           >
                             {h.label}
                           </span>
@@ -185,7 +185,7 @@ export const Breadcrumbs = ({
           return (
             <Fragment key={`it-${i}`}>
               {sep}
-              <span className="truncate text-gray-400 dark:text-slate-500">
+              <span className="truncate text-gray-500 dark:text-slate-400">
                 {item.label}
               </span>
             </Fragment>

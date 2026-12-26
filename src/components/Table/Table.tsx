@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEllipsisVertical,
   faChevronDown,
+  faChevronRight,
   faArrowUp,
   faArrowDown,
   faInbox,
@@ -21,6 +22,7 @@ import {
   getInitials,
   cleanStatusValue,
 } from "../../lib/format";
+import { floatingContainerFor } from "../../lib/anchorFloating";
 import { getStatusStyle } from "../../lib/statusStyles";
 import type { StatusStyle } from "../../lib/statusStyles";
 import { Pagination } from "../Pagination";
@@ -29,6 +31,8 @@ import type { PaginationLabels } from "../Pagination";
 export interface TableLabels {
   noRecords: string;
   actions: string;
+  /** Accessible name of the scrollable area. Default: "Table". */
+  region?: string;
   expand: string;
   collapse: string;
   sort: { asc: string; desc: string; clear: string };
@@ -90,6 +94,17 @@ export interface TableProps {
    * app color its own statuses without mutating the shared map.
    */
   statusStyles?: Record<string, StatusStyle>;
+  /**
+   * Opens a row's detail. The first column becomes a button (what the keyboard
+   * and screen readers use) and a click anywhere else on the row does the same,
+   * except on its own controls or while text is being selected. An arrow at the
+   * end of the row says it opens.
+   */
+  onRowOpen?: (id: string | number) => void;
+  /** Marks the row whose detail is open (`aria-current`). */
+  selectedRowId?: string | number | null;
+  /** Replaces the "No records" body, e.g. an `<EmptyState variant="plain">`. */
+  emptyState?: React.ReactNode;
   labels?: Partial<TableLabels>;
 }
 
@@ -126,9 +141,13 @@ function getAvatarColor(id: string | number): string {
   return AVATAR_COLORS[num % AVATAR_COLORS.length];
 }
 
+/** A click on a control of the row belongs to that control, not to the row. */
+const ROW_CONTROLS = "a, button, input, select, textarea, label";
+
 type AvatarCellProps = {
   id: string | number;
-  name: string | number;
+  name: React.ReactNode;
+  initialsOf: string;
   subtitle?: string | number;
   alignClass: string;
   cellKey: string;
@@ -137,13 +156,16 @@ type AvatarCellProps = {
 const AvatarCell = ({
   id,
   name,
+  initialsOf,
   subtitle,
   alignClass,
   cellKey,
 }: AvatarCellProps) => (
   <td key={cellKey} className={`px-5 py-3 ${alignClass}`}>
     <div className="flex items-center gap-3">
+      {/* Decorative: the name right next to it already says it. */}
       <div
+        aria-hidden="true"
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
         style={{
           backgroundColor: getAvatarColor(id),
@@ -151,14 +173,14 @@ const AvatarCell = ({
             "linear-gradient(135deg, rgba(255,255,255,0.22), rgba(0,0,0,0.10))",
         }}
       >
-        {getInitials(String(name))}
+        {getInitials(initialsOf)}
       </div>
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-gray-800 dark:text-slate-100">
           {name}
         </div>
         {subtitle && (
-          <div className="max-w-[200px] truncate text-xs text-gray-400 dark:text-slate-500">
+          <div className="max-w-[200px] truncate text-xs text-gray-500 dark:text-slate-400">
             {subtitle}
           </div>
         )}
@@ -170,43 +192,108 @@ const AvatarCell = ({
 const menuItemBase =
   "flex w-full items-center gap-2.5 bg-transparent px-4 py-2.5 text-left text-sm font-normal leading-none transition-colors duration-150 rounded-none";
 
+/**
+ * The row actions as an ARIA menu. `onClose` hands focus back to whatever opened
+ * it, and runs BEFORE a picked action: a dialog the action opens then records
+ * that opener and returns focus to it, instead of to a menu item that is gone.
+ */
 const ActionMenu = ({
   actions,
   rowId,
+  label,
   onClose,
 }: {
   actions: TableAction[];
   rowId: string | number;
+  label: string;
   onClose: () => void;
-}) => (
-  <>
-    {actions.map((action, i) => (
-      <button
-        key={i}
-        disabled={action.disabled?.(rowId)}
-        className={`${menuItemBase} ${
-          action.variant === "danger"
-            ? "text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600"
-            : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
-        } ${
-          action.disabled?.(rowId)
-            ? "cursor-not-allowed text-slate-400! hover:bg-transparent hover:text-slate-400"
-            : ""
-        }`}
-        onClick={() => {
-          if (action.disabled?.(rowId)) return;
-          action.onClick(rowId);
-          onClose();
-        }}
-      >
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center opacity-60">
-          {action.icon}
-        </span>
-        {action.label}
-      </button>
-    ))}
-  </>
-);
+}) => {
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const items = () =>
+    Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>(
+        '[role="menuitem"]:not(:disabled)',
+      ) ?? [],
+    );
+
+  // The menu is portalled, so Tab alone could never reach it.
+  useEffect(() => {
+    items()[0]?.focus({ preventScroll: true });
+  }, []);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const all = items();
+    const current = all.indexOf(document.activeElement as HTMLButtonElement);
+    const focusItem = (index: number) =>
+      all[index]?.focus({ preventScroll: true });
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        focusItem((current + 1) % all.length);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        focusItem(current <= 0 ? all.length - 1 : current - 1);
+        break;
+      case "Home":
+        event.preventDefault();
+        focusItem(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusItem(all.length - 1);
+        break;
+      case "Escape":
+        // Consumed here, so a surrounding dialog stays open.
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+        break;
+      case "Tab":
+        // Not prevented: focus returns to the opener and moves on from there.
+        onClose();
+        break;
+    }
+  };
+
+  return (
+    <div ref={menuRef} role="menu" aria-label={label} onKeyDown={handleKeyDown}>
+      {actions.map((action, i) => (
+        <button
+          key={i}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          disabled={action.disabled?.(rowId)}
+          className={`${menuItemBase} outline-none focus-visible:bg-slate-100 dark:focus-visible:bg-slate-800 ${
+            action.variant === "danger"
+              ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+              : "text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+          } ${
+            action.disabled?.(rowId)
+              ? "cursor-not-allowed text-slate-400! hover:bg-transparent hover:text-slate-400"
+              : ""
+          }`}
+          onClick={() => {
+            if (action.disabled?.(rowId)) return;
+            onClose();
+            action.onClick(rowId);
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-4 w-4 shrink-0 items-center justify-center opacity-60"
+          >
+            {action.icon}
+          </span>
+          {action.label}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 export const Table = ({
   headers,
@@ -226,6 +313,9 @@ export const Table = ({
   paginationLabels,
   rowsPerPageOptions,
   statusStyles,
+  onRowOpen,
+  selectedRowId,
+  emptyState,
   labels,
 }: TableProps) => {
   const l: TableLabels = {
@@ -247,6 +337,16 @@ export const Table = ({
     y: number;
     rowId: string | number;
   } | null>(null);
+
+  // What to refocus when a row menu closes, and where its portal belongs.
+  const menuOpenerRef = useRef<HTMLElement | null>(null);
+
+  const closeMenus = () => {
+    setOpenMenuId(null);
+    setMenuPosition(null);
+    setContextMenu(null);
+    menuOpenerRef.current?.focus({ preventScroll: true });
+  };
 
   const getVisibleActions = useCallback(
     (row: RowColumn): TableAction[] =>
@@ -300,9 +400,12 @@ export const Table = ({
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
+    menuOpenerRef.current = e.currentTarget;
     setOpenMenuId(rowId);
+    // Viewport coordinates: the menu is `position: fixed`, so adding the page
+    // scroll here would push it down by that amount.
     setMenuPosition({
-      top: rect.bottom + window.scrollY + 4,
+      top: rect.bottom + 4,
       left: rect.right - 176,
     });
   };
@@ -313,7 +416,22 @@ export const Table = ({
     if (visible.length === 0) return;
     setOpenMenuId(null);
     setMenuPosition(null);
+    menuOpenerRef.current = document.activeElement as HTMLElement | null;
     setContextMenu({ x: e.clientX, y: e.clientY, rowId: row.id });
+  };
+
+  const handleRowClick = (
+    e: React.MouseEvent<HTMLTableRowElement>,
+    row: RowColumn,
+  ) => {
+    if ((e.target as HTMLElement).closest(ROW_CONTROLS)) return;
+    // Dragging over an id to copy it ends in a click; that is not "open".
+    if (window.getSelection()?.toString()) return;
+    // So a dialog opened from here gives focus back to the row.
+    e.currentTarget
+      .querySelector<HTMLButtonElement>("[data-row-open]")
+      ?.focus({ preventScroll: true });
+    onRowOpen?.(row.id);
   };
 
   const openMenuRow =
@@ -328,7 +446,10 @@ export const Table = ({
   const hasActionsColumn = actions.length > 0;
   const hasExpandColumn = !!expandFields?.length;
   const totalCols =
-    headers.length + (hasActionsColumn ? 1 : 0) + (hasExpandColumn ? 1 : 0);
+    headers.length +
+    (hasActionsColumn ? 1 : 0) +
+    (hasExpandColumn ? 1 : 0) +
+    (onRowOpen ? 1 : 0);
 
   // Controlled sort, derived from the `sort` prop ("key" asc, "-key" desc).
   const activeSortKey = sort?.startsWith("-") ? sort.slice(1) : sort;
@@ -364,7 +485,12 @@ export const Table = ({
       {toolbar}
       <div
         aria-busy={isRefreshing || undefined}
-        className="max-h-[60dvh] overflow-x-auto overflow-y-auto"
+        // Focusable so the keyboard can scroll it: a read-only table has nothing
+        // else inside to focus.
+        role="region"
+        aria-label={l.region ?? "Table"}
+        tabIndex={0}
+        className="focus-visible:ring-primary-blue-hover max-h-[60dvh] overflow-x-auto overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset"
       >
         <table className="w-full border-collapse text-left">
           {/* ── Header ── */}
@@ -420,7 +546,9 @@ export const Table = ({
                     <button
                       type="button"
                       title={nextActionLabel}
-                      aria-label={nextActionLabel}
+                      // Starts with the visible text: otherwise every sortable
+                      // column is announced as just "Sort ascending".
+                      aria-label={`${header.value}: ${nextActionLabel}`}
                       onClick={() => handleSortClick(header.sortKey!)}
                       className={`group/sort inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg bg-transparent px-3 py-2 text-[11px] font-semibold tracking-wider uppercase transition-all duration-150 hover:bg-slate-100 dark:hover:bg-slate-800 ${
                         isActive
@@ -436,8 +564,11 @@ export const Table = ({
                 );
               })}
               {hasActionsColumn && (
-                <th className="w-12 px-5 py-3.5 text-center text-[11px] font-semibold tracking-widest text-slate-400 uppercase" />
+                <th className="w-12 px-5 py-3.5 text-center text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
+                  <span className="sr-only">{l.actions}</span>
+                </th>
               )}
+              {onRowOpen && <td className="w-10" />}
             </tr>
           </thead>
 
@@ -476,19 +607,22 @@ export const Table = ({
                       <div className="skeleton mx-auto h-4 w-4" />
                     </td>
                   )}
+                  {onRowOpen && <td />}
                 </tr>
               ))}
             {!isLoading && data.length === 0 && (
               <tr>
                 <td colSpan={totalCols} className="px-5 py-16 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-                      <FontAwesomeIcon icon={faInbox} className="text-lg" />
-                    </span>
-                    <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                      {l.noRecords}
-                    </span>
-                  </div>
+                  {emptyState ?? (
+                    <div className="flex flex-col items-center gap-3">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-400">
+                        <FontAwesomeIcon icon={faInbox} className="text-lg" />
+                      </span>
+                      <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                        {l.noRecords}
+                      </span>
+                    </div>
+                  )}
                 </td>
               </tr>
             )}
@@ -497,11 +631,21 @@ export const Table = ({
                 const visibleActions = getVisibleActions(row);
                 const isExpanded = expandedRows.has(row.id);
                 const canExpand = hasExpandColumn && !!row.expandData;
+                const isSelected =
+                  selectedRowId != null && selectedRowId === row.id;
 
                 return (
                   <React.Fragment key={rowIndex}>
                     <tr
-                      className="group transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      aria-current={isSelected || undefined}
+                      className={`group transition-colors duration-150 ${
+                        isSelected
+                          ? "bg-primary-blue-lightest"
+                          : "hover:bg-slate-50 dark:hover:bg-slate-800"
+                      } ${onRowOpen ? "cursor-pointer" : ""}`}
+                      onClick={
+                        onRowOpen ? (e) => handleRowClick(e, row) : undefined
+                      }
                       onContextMenu={(e) => handleContextMenu(e, row)}
                     >
                       {/* ── Expand toggle cell ── */}
@@ -509,6 +653,9 @@ export const Table = ({
                         <td className="w-10 px-3 py-3.5 text-center">
                           {canExpand && (
                             <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-label={isExpanded ? l.collapse : l.expand}
                               title={isExpanded ? l.collapse : l.expand}
                               className="inline-flex items-center justify-center rounded-lg bg-transparent p-1.5 font-normal text-slate-400 transition-all duration-150 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                               onClick={() =>
@@ -532,7 +679,7 @@ export const Table = ({
                         </td>
                       )}
 
-                      {headers.map((header) => {
+                      {headers.map((header, colIndex) => {
                         const column = row.columns.find(
                           (c) => c.accessor === header.accessor,
                         );
@@ -548,6 +695,29 @@ export const Table = ({
                           ? `text-${header.justify}`
                           : "text-left";
                         const key = `${rowIndex}-${column.accessor}`;
+                        const opener = (content: React.ReactNode) =>
+                          onRowOpen && colIndex === 0 ? (
+                            <button
+                              type="button"
+                              data-row-open="true"
+                              className="focus-visible:ring-primary-blue-hover max-w-full cursor-pointer truncate rounded-sm bg-transparent p-0 text-left align-top font-[inherit] text-inherit outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                              onClick={() => onRowOpen(row.id)}
+                            >
+                              {content}
+                            </button>
+                          ) : (
+                            content
+                          );
+
+                        if (column.node !== undefined)
+                          return (
+                            <td
+                              key={key}
+                              className={`px-5 py-3.5 text-sm text-slate-700 dark:text-slate-100 ${alignClass}`}
+                            >
+                              {opener(column.node)}
+                            </td>
+                          );
 
                         switch (column.dataType) {
                           case "date":
@@ -556,11 +726,13 @@ export const Table = ({
                                 key={key}
                                 className={`truncate px-5 py-3.5 text-sm text-slate-500 dark:text-slate-300 ${alignClass}`}
                               >
-                                {formatDate(
-                                  String(column.value),
-                                  "DD-MM-YYYY",
-                                  false,
-                                  timeZone,
+                                {opener(
+                                  formatDate(
+                                    String(column.value),
+                                    "DD-MM-YYYY",
+                                    false,
+                                    timeZone,
+                                  ),
                                 )}
                               </td>
                             );
@@ -570,11 +742,13 @@ export const Table = ({
                                 key={key}
                                 className={`truncate px-5 py-3.5 text-sm text-slate-500 dark:text-slate-300 ${alignClass}`}
                               >
-                                {formatDate(
-                                  String(column.value),
-                                  "DD-MM-YYYY",
-                                  true,
-                                  timeZone,
+                                {opener(
+                                  formatDate(
+                                    String(column.value),
+                                    "DD-MM-YYYY",
+                                    true,
+                                    timeZone,
+                                  ),
                                 )}
                               </td>
                             );
@@ -596,8 +770,9 @@ export const Table = ({
                             if (!column.value) return <td key={key}></td>;
 
                             const rawValue = String(column.value);
+                            const translated = l.status?.[rawValue];
                             const display =
-                              l.status?.[rawValue] ?? cleanStatusValue(rawValue);
+                              translated ?? cleanStatusValue(rawValue);
 
                             return (
                               <td
@@ -605,7 +780,8 @@ export const Table = ({
                                 className={`truncate px-5 py-3.5 ${alignClass}`}
                               >
                                 <span
-                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium capitalize ring-1 ring-black/5 dark:ring-white/10 ring-inset ${badge}`}
+                                  // A translation keeps its own casing.
+                                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-black/5 dark:ring-white/10 ring-inset ${translated ? "" : "capitalize"} ${badge}`}
                                 >
                                   <span
                                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`}
@@ -626,7 +802,8 @@ export const Table = ({
                                 key={key}
                                 cellKey={key}
                                 id={row.id}
-                                name={column.value}
+                                name={opener(column.value)}
+                                initialsOf={String(column.value)}
                                 subtitle={column.subValue}
                                 alignClass={alignClass}
                               />
@@ -641,14 +818,14 @@ export const Table = ({
                                 column.subValue !== "" ? (
                                   <>
                                     <span className="block truncate">
-                                      {column.value}
+                                      {opener(column.value)}
                                     </span>
                                     <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
                                       {column.subValue}
                                     </span>
                                   </>
                                 ) : (
-                                  column.value
+                                  opener(column.value)
                                 )}
                               </td>
                             );
@@ -660,8 +837,12 @@ export const Table = ({
                         <td className="px-5 py-3.5 text-center">
                           {visibleActions.length > 0 && (
                             <button
+                              type="button"
                               data-table-menu="true"
                               title={l.actions}
+                              aria-label={l.actions}
+                              aria-haspopup="menu"
+                              aria-expanded={openMenuId === row.id}
                               className="inline-flex items-center justify-center rounded-lg bg-transparent p-1.5 font-normal text-slate-400 transition-all duration-150 group-hover:opacity-100 hover:bg-slate-100 hover:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                               onClick={(e) => handleKebabClick(e, row.id)}
                             >
@@ -671,6 +852,17 @@ export const Table = ({
                               />
                             </button>
                           )}
+                        </td>
+                      )}
+
+                      {/* Decorative: the first column's button already says it. */}
+                      {onRowOpen && (
+                        <td className="w-10 py-3.5 pr-5 text-right">
+                          <FontAwesomeIcon
+                            icon={faChevronRight}
+                            aria-hidden="true"
+                            className="text-[11px] text-slate-400 transition-[color,translate] duration-150 group-hover:translate-x-0.5 group-hover:text-slate-600 motion-reduce:transition-none dark:text-slate-500 dark:group-hover:text-slate-200"
+                          />
                         </td>
                       )}
                     </tr>
@@ -726,6 +918,7 @@ export const Table = ({
           onPageChange={onPageChange ?? (() => {})}
           onPageSizeChange={onPageSizeChange}
           rowsPerPageOptions={rowsPerPageOptions}
+          isLoading={isLoading || isRefreshing}
           labels={paginationLabels}
         />
       )}
@@ -743,13 +936,11 @@ export const Table = ({
             <ActionMenu
               actions={openMenuActions}
               rowId={openMenuId}
-              onClose={() => {
-                setOpenMenuId(null);
-                setMenuPosition(null);
-              }}
+              label={l.actions}
+              onClose={closeMenus}
             />
           </div>,
-          document.body,
+          floatingContainerFor(menuOpenerRef.current),
         )}
 
       {/* ── Right-click context menu ── */}
@@ -764,10 +955,11 @@ export const Table = ({
             <ActionMenu
               actions={ctxActions}
               rowId={contextMenu.rowId}
-              onClose={() => setContextMenu(null)}
+              label={l.actions}
+              onClose={closeMenus}
             />
           </div>,
-          document.body,
+          floatingContainerFor(menuOpenerRef.current),
         )}
     </div>
   );

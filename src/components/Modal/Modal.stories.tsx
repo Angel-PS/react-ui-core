@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useEffect, useState } from 'react';
+import { expect } from 'storybook/test';
+import { Button } from '../Button';
 import { Modal } from './Modal';
 
 // Resets body scroll when navigating away from a story
@@ -165,5 +167,33 @@ export const Anidados: Story = {
         )}
       </div>
     );
+  },
+};
+
+/** The details of a row, next to its list: full height, and the whole screen on phones. */
+export const PanelLateral: Story = {
+  name: 'Panel lateral (placement="end")',
+  args: {
+    title: 'María Ejemplo',
+    placement: 'end',
+    size: 'sm',
+    children: <p className="text-sm">Aunque el contenido sea corto, el pie se queda abajo.</p>,
+    footer: <Button className="w-full">Cambiar estado</Button>,
+  },
+  play: async () => {
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const { top, right, bottom, left } = dialog.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const isPhone = window.innerWidth < 640;
+    const inset = isPhone ? 0 : 0.75 * rem;
+    await expect(top).toBeCloseTo(inset, 0);
+    await expect(window.innerWidth - right).toBeCloseTo(inset, 0);
+    await expect(window.innerHeight - bottom).toBeCloseTo(inset, 0);
+    await expect(left).toBeCloseTo(isPhone ? 0 : window.innerWidth - inset - 28 * rem, 0);
+    // Nothing left behind that would trap the dropdowns opened inside.
+    await expect(getComputedStyle(dialog).transform).toBe('none');
+    const footer = dialog.lastElementChild!.getBoundingClientRect();
+    await expect(footer.bottom).toBeCloseTo(bottom, 0);
   },
 };

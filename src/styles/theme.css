@@ -406,6 +406,11 @@ input[type="datetime-local"] {
 
 /* ── Animations ───────────────────────────────────────── */
 
+/* The entrances below must leave nothing behind once they finish. A lingering
+   transform (even `scale(1)`, or a filled animation that targets `transform`)
+   makes the element the containing block of `position: fixed` descendants, which
+   detaches and clips the dropdowns opened inside a Modal. Hence the `none` end
+   frame and the `backwards` fill, never `both` or `forwards`. */
 @keyframes bp-fadein {
   from {
     opacity: 0;
@@ -413,7 +418,7 @@ input[type="datetime-local"] {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -426,12 +431,12 @@ input[type="datetime-local"] {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.14s ease-out both;
+  animation: fadeIn 0.14s ease-out backwards;
 }
 
 /* Centered dialog entrance — used by the command palette panel. */
@@ -442,12 +447,28 @@ input[type="datetime-local"] {
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
 .animate-scaleIn {
-  animation: scaleIn 0.16s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation: scaleIn 0.16s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+}
+
+/* Side sheet entrance — used by `Modal placement="end"`. */
+@keyframes slideInEnd {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-slideInEnd {
+  animation: slideInEnd 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
 }
 
 .slide-in-bottom {
@@ -527,8 +548,18 @@ input[type="datetime-local"] {
   .slide-in-bottom,
   .slide-left,
   .animate-fadeIn,
-  .animate-scaleIn {
+  .animate-scaleIn,
+  .animate-slideInEnd {
     animation: none !important;
+  }
+}
+
+/* Focus is drawn with rings, which are shadows, and high-contrast modes remove
+   shadows: without this nothing shows where the keyboard is. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }
 

@@ -36,6 +36,12 @@ describe("UserMenu", () => {
     expect(screen.getByLabelText("User menu")).toHaveAttribute("aria-busy", "true");
   });
 
+  it("darkens the avatar in dark mode, where the default blue is too light for white text", () => {
+    render(<UserMenu fullName="Ada Lovelace" username="ada" items={items} />);
+    // #5b82d6 gives white 3.7:1; #4061a8 gives it 6:1.
+    expect(screen.getByText("AL")).toHaveClass("dark:bg-primary-blue-darker", "text-white");
+  });
+
   it("shows the name from `sm` by default", () => {
     render(<UserMenu fullName="Ada Lovelace" username="ada" items={items} />);
     const nameBlock = screen.getByText("Ada Lovelace").parentElement;

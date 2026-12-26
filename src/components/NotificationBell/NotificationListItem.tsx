@@ -63,7 +63,7 @@ export const NotificationListItem = ({
           </span>
         )}
         {notification.time && (
-          <span className="mt-1 block text-[11px] text-gray-400 dark:text-slate-500">
+          <span className="mt-1 block text-[11px] text-gray-500 dark:text-slate-400">
             {notification.time}
           </span>
         )}

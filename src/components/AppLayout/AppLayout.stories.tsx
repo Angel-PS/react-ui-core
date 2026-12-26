@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect } from "storybook/test";
 import {
   faGaugeHigh,
   faFileInvoice,
@@ -190,6 +191,35 @@ const Demo = ({ dark = false }: { dark?: boolean }) => {
 
 export const Light: Story = { render: () => <Demo /> };
 export const Dark: Story = { render: () => <Demo dark /> };
+
+/**
+ * Taller than the window, with visually hidden labels down to the last row: only
+ * `<main>` scrolls. The labels used to escape it and stretch the document, which
+ * left a blank area below the shell.
+ */
+export const LongPage: Story = {
+  render: () => (
+    <AppLayout
+      sidebar={(s) => (
+        <Sidebar {...s} groups={groups} activePath="/dashboard" onNavigate={() => {}} appName="BluePOS" />
+      )}
+      navbar={(s) => <Navbar title="Long page" onMenuClick={s.onMenuClick} />}
+    >
+      <ul>
+        {Array.from({ length: 40 }, (_, index) => (
+          <li key={index} className="h-24">
+            Row {index + 1}
+            <span className="sr-only">Hidden label</span>
+          </li>
+        ))}
+      </ul>
+    </AppLayout>
+  ),
+  play: async () => {
+    await expect(document.querySelector("main")!.scrollHeight).toBeGreaterThan(window.innerHeight);
+    await expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
 
 const CrashingPage = (): never => {
   throw new Error("Story: page crash");

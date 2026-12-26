@@ -98,4 +98,38 @@ describe("Pagination", () => {
     );
     expect(optionValues()).toEqual([15, 20, 40]);
   });
+
+  it("is a named navigation landmark", () => {
+    render(
+      <Pagination
+        count={100}
+        currentPage={1}
+        pageSize={25}
+        onPageChange={() => {}}
+        labels={{ pagination: "Paginación" }}
+      />,
+    );
+    expect(
+      screen.getByRole("navigation", { name: "Paginación" }),
+    ).toBeInTheDocument();
+  });
+
+  it("disables every control while a page is loading", () => {
+    const onPageChange = vi.fn();
+    render(
+      <Pagination
+        count={100}
+        currentPage={2}
+        pageSize={25}
+        onPageChange={onPageChange}
+        onPageSizeChange={() => {}}
+        isLoading
+      />,
+    );
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toBeDisabled();
+    }
+    expect(screen.getByRole("combobox")).toBeDisabled();
+    expect(screen.getByRole("navigation")).toHaveAttribute("aria-busy", "true");
+  });
 });

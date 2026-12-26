@@ -8,6 +8,8 @@ export const MultiSelectTrigger: FC<MultiSelectTriggerProps> = ({
   labelId,
   errorId,
   invalid,
+  required,
+  listboxId,
   removeItemLabel,
   selectClass,
   isOpen,
@@ -21,16 +23,25 @@ export const MultiSelectTrigger: FC<MultiSelectTriggerProps> = ({
     ref={triggerRef}
     className={selectClass}
     onClick={onToggleOpen}
-    role="button"
+    // A select-only combobox, not a button: `aria-required` and `aria-invalid`
+    // are not valid on a button, so screen readers ignored them.
+    role="combobox"
     tabIndex={disabled ? -1 : 0}
     aria-haspopup="listbox"
     aria-expanded={isOpen}
+    aria-controls={isOpen ? listboxId : undefined}
+    aria-required={required || undefined}
     aria-disabled={disabled || undefined}
     aria-labelledby={labelId}
     aria-invalid={invalid || undefined}
     aria-describedby={errorId}
     onKeyDown={(e) => {
+      // A key pressed on a chip's remove button is that button's business.
+      if (e.target !== e.currentTarget) return;
       if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        onToggleOpen();
+      } else if (e.key === "ArrowDown" && !isOpen) {
         e.preventDefault();
         onToggleOpen();
       }
@@ -38,22 +49,22 @@ export const MultiSelectTrigger: FC<MultiSelectTriggerProps> = ({
   >
     <div className="flex min-h-6 flex-1 flex-wrap items-center gap-2 px-3 py-1">
       {displayText ? (
-        <span className="text-gray-400 dark:text-slate-500">{displayText}</span>
+        <span className="text-gray-500 dark:text-slate-400">{displayText}</span>
       ) : (
         selectedOptions.map((option) => (
           <span
             key={option.value}
-            className="inline-flex items-center gap-1 rounded-full border border-blue-300 bg-blue-100 px-2.5 py-0.5 text-sm font-medium text-blue-800 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300"
+            className="inline-flex items-center gap-1 rounded-full border-primary-blue-lighter bg-primary-blue-lightest text-primary-blue-dark border px-2.5 py-0.5 text-sm font-medium"
           >
             {option.label}
             <button
               type="button"
               aria-label={removeItemLabel(String(option.label))}
               onClick={(e) => onRemoveTag(option.value, e)}
-              className="inline-flex items-center justify-center h-4 w-4 rounded-full border-0 bg-transparent text-blue-600 cursor-pointer p-0 leading-none hover:bg-blue-200 hover:text-blue-800 disabled:cursor-not-allowed dark:text-blue-300 dark:hover:bg-blue-900/60 dark:hover:text-blue-200"
+              className="-mr-1.5 inline-flex items-center justify-center h-6 w-6 rounded-full border-0 bg-transparent text-primary-blue-dark hover:bg-primary-blue-lighter cursor-pointer p-0 leading-none disabled:cursor-not-allowed"
               disabled={disabled}
             >
-              <FontAwesomeIcon icon={faX} aria-hidden="true" />
+              <FontAwesomeIcon icon={faX} aria-hidden="true" className="text-xs" />
             </button>
           </span>
         ))

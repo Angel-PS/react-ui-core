@@ -44,6 +44,9 @@ export interface MultiSelectTriggerProps {
   /** Id of the error message, for `aria-describedby`. */
   errorId?: string;
   invalid?: boolean;
+  required?: boolean;
+  /** Id of the options list, for `aria-controls` while it is open. */
+  listboxId?: string;
   removeItemLabel: (label: string) => string;
   selectClass: string;
   isOpen: boolean;
@@ -56,10 +59,18 @@ export interface MultiSelectTriggerProps {
 
 export interface MultiSelectDropdownProps {
   portalRef: LegacyRef<HTMLDivElement> | undefined;
+  listboxId: string;
+  /** Id of the field's visible label, which also names the list. */
+  labelId: string;
   labels: Pick<MultiSelectLabels, "search" | "noOptions" | "noResults">;
   searchTerm: string;
   filteredOptions: Option[];
   selectedIds: (string | number)[];
+  /** Option highlighted by the keyboard. Tracked by value: selecting re-sorts the list. */
+  activeId: string | number | null;
   onSearchChange: (term: string) => void;
   onToggleOption: (id: string | number) => void;
+  onActiveChange: (id: string | number | null) => void;
+  /** Close and hand focus back to the trigger. */
+  onClose: () => void;
 }

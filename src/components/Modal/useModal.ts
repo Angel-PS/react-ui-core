@@ -1,15 +1,26 @@
 import { useEffect } from "react";
 
 /**
- * Locks body scroll while the modal is mounted. Escape handling lives in
+ * Counted, not saved and restored by each modal: when two dialogs close in the same
+ * commit the inner one is restored last, to the "hidden" it had found.
+ */
+let openModals = 0;
+let overflowBefore = "";
+
+/**
+ * Locks body scroll while any modal is mounted. Escape handling lives in
  * `useDialogA11y` (top-most dialog only, and only when `closeOnEscape`).
  */
 export const useModal = () => {
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (openModals === 0) {
+      overflowBefore = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
+    openModals += 1;
     return () => {
-      document.body.style.overflow = prev;
+      openModals -= 1;
+      if (openModals === 0) document.body.style.overflow = overflowBefore;
     };
   }, []);
 };

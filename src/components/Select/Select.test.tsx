@@ -74,4 +74,12 @@ describe("Select", () => {
     expect(ref.current?.value).toBe("us");
     expect(onChange).toHaveBeenCalledTimes(1);
   });
+
+  it.each([true, false])("exposes aria-required=%s", (required) => {
+    render(<Select label="Country" options={options} required={required} />);
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "aria-required",
+      String(required),
+    );
+  });
 });

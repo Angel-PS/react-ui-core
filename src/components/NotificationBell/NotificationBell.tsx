@@ -43,7 +43,7 @@ export const NotificationBell = ({
       <button
         type="button"
         onClick={() => setShowPanel((open) => !open)}
-        className="hover:text-primary-blue-default focus-visible:ring-primary-blue-light relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-transparent text-gray-400 transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-none dark:text-slate-500 dark:hover:bg-slate-800"
+        className="hover:text-primary-blue-default focus-visible:ring-primary-blue-light relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-transparent text-gray-500 transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:outline-none dark:text-slate-400 dark:hover:bg-slate-800"
         aria-label={l.label}
       >
         <FontAwesomeIcon icon={faBell} className="text-xl" />
@@ -74,7 +74,7 @@ export const NotificationBell = ({
 
           <div className="max-h-96 overflow-y-auto p-1.5">
             {items.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-gray-400 dark:text-slate-500">
+              <p className="px-4 py-10 text-center text-sm text-gray-500 dark:text-slate-400">
                 {l.empty}
               </p>
             ) : (

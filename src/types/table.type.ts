@@ -46,6 +46,13 @@ export interface Column {
    * keeps the raw status, because row actions read it back.
    */
   adornment?: ReactNode;
+  /**
+   * Custom content for the cell, drawn instead of `value` (e.g. a chip with an
+   * icon next to a date). `value` still carries the raw data: row actions read
+   * it back. The first column of a table with `onRowOpen` wraps this in a
+   * button, so keep links and buttons out of it there.
+   */
+  node?: ReactNode;
 }
 
 export interface ExpandField {

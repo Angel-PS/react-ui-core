@@ -1,4 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useAnchoredPosition } from "../../hooks/useAnchoredPosition";
 import type { MultiSelectProps } from "./MultiSelect.types";
 import { Option } from "@/types";
 
@@ -17,6 +18,7 @@ export const useMultiSelect = ({
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeId, setActiveId] = useState<string | number | null>(null);
   const [localOptions, setLocalOptions] = useState<Option[]>(options);
 
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -25,8 +27,8 @@ export const useMultiSelect = ({
   const prevValueRef = useRef<(string | number)[]>([]);
 
   const selectClass = [
-    "flex items-center justify-between w-full min-h-[2.6875rem] border border-gray-300 dark:border-slate-700 rounded-[0.3125rem] bg-white dark:bg-slate-900 cursor-pointer outline-none transition-[border-color,box-shadow] duration-150 focus:border-blue-600 focus:shadow-[0_0_0_3px_rgba(37,99,235,0.1)]",
-    error ? "border-red-500" : "",
+    "flex items-center justify-between w-full min-h-10 border border-gray-300 hover:border-gray-400 dark:border-slate-700 dark:hover:border-slate-600 rounded-lg bg-white dark:bg-slate-900 shadow-xs cursor-pointer outline-none transition duration-200 focus:border-primary-blue-default focus:ring-2 focus:ring-primary-blue-light/50",
+    error ? "border-alerts-error" : "",
     disabled ? "bg-gray-100 dark:bg-slate-800 cursor-not-allowed" : "",
     className,
   ]
@@ -36,6 +38,11 @@ export const useMultiSelect = ({
   const emitChange = (newIds: (string | number)[]) => {
     setSelectedIds(newIds);
     onChange?.({ target: { name, value: newIds } });
+  };
+
+  const closeAndFocusTrigger = () => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
   };
 
   const handleToggleOption = (optionId: string | number) => {
@@ -81,28 +88,18 @@ export const useMultiSelect = ({
     return () => document.removeEventListener("mousedown", handleMouseDown);
   }, []);
 
-  // Position portal directly via DOM to avoid re-renders on scroll/resize
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      setSearchTerm("");
-      return;
-    }
+  useAnchoredPosition({
+    isOpen,
+    anchorRef: triggerRef,
+    panelRef: portalRef,
+    revision: filteredOptions.length,
+  });
 
-    const updatePosition = () => {
-      if (!triggerRef.current || !portalRef.current) return;
-      const rect = triggerRef.current.getBoundingClientRect();
-      portalRef.current.style.top = `${rect.bottom + 4}px`;
-      portalRef.current.style.left = `${rect.left}px`;
-      portalRef.current.style.width = `${rect.width}px`;
-    };
-
-    updatePosition();
-    window.addEventListener("scroll", updatePosition, true);
-    window.addEventListener("resize", updatePosition);
-    return () => {
-      window.removeEventListener("scroll", updatePosition, true);
-      window.removeEventListener("resize", updatePosition);
-    };
+  // Every opening starts clean.
+  useEffect(() => {
+    if (isOpen) return;
+    setSearchTerm("");
+    setActiveId(null);
   }, [isOpen]);
 
   // Sync external value prop into selectedIds
@@ -131,6 +128,7 @@ export const useMultiSelect = ({
     isOpen,
     selectedIds,
     searchTerm,
+    activeId,
     selectedOptions,
     filteredOptions,
     selectClass,
@@ -139,6 +137,8 @@ export const useMultiSelect = ({
     portalRef,
     setIsOpen,
     setSearchTerm,
+    setActiveId,
+    closeAndFocusTrigger,
     handleToggleOption,
     handleRemoveTag,
   };

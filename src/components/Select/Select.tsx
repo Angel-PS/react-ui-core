@@ -62,6 +62,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               className={selectClass}
               {...props}
               id={controlId}
+              aria-required={required}
               aria-invalid={ariaInvalid}
               aria-describedby={describedBy}
             >
@@ -79,7 +80,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             <FontAwesomeIcon
               icon={faChevronDown}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-500"
+              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-gray-500 dark:text-slate-400"
             />
           </div>
         ) : (
@@ -90,7 +91,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           <span
             id={errorId}
             role="alert"
-            className="text-alerts-error mt-1 block text-xs font-medium"
+            className="mt-1 block text-xs font-medium text-red-700 dark:text-alerts-error"
           >
             {error}
           </span>

@@ -62,6 +62,13 @@ describe("FormActions", () => {
     expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute("type", "submit");
   });
 
+  it("announces loadingLabel while pending", () => {
+    const { rerender } = render(<FormActions loadingLabel="Saving..." />);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    rerender(<FormActions loadingLabel="Saving..." isPending />);
+    expect(screen.getByRole("status")).toHaveTextContent("Saving...");
+  });
+
   it("does not leak 'undefined' into the class list", () => {
     const { container } = render(<FormActions />);
     expect((container.firstElementChild as HTMLElement).className).not.toContain("undefined");

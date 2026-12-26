@@ -86,7 +86,7 @@ const OptionRow = ({
       >
         {iconWrap}
         {body}
-        <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-gray-400 uppercase dark:bg-slate-800 dark:text-slate-500">
+        <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-gray-500 uppercase dark:bg-slate-800 dark:text-slate-400">
           {labels.soon}
         </span>
       </button>
@@ -195,7 +195,7 @@ export const NewActionMenu = ({
                     "border-r border-gray-100 dark:border-slate-800",
                 )}
               >
-                <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-400 uppercase dark:text-slate-500">
+                <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase dark:text-slate-400">
                   {group.title}
                 </div>
                 <div className="space-y-0.5">
